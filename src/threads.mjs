@@ -138,6 +138,10 @@ export const reply = (toId, text) => publishPost(text, { replyToId: toId });
 
 export const hideReply = (replyId, hide = true) => call("POST", `${replyId}/manage_reply`, { hide });
 
+// One post's own text and permalink (used by the ledger keeper to recover a missing hook).
+export const getPost = (mediaId) =>
+  call("GET", mediaId, { fields: "id,text,permalink,timestamp,username" });
+
 export const insights = (mediaId) =>
   call("GET", `${mediaId}/insights`, { metric: "views,likes,replies,reposts,quotes,shares" });
 

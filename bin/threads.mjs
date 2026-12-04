@@ -13,6 +13,7 @@
 //   node bin/threads.mjs author-check <username>      (their posts mentioning takaful/insurance/agent)
 //   node bin/threads.mjs reply <id> "<text>"
 //   node bin/threads.mjs hide <replyId>
+//   node bin/threads.mjs post <mediaId>              (one post: text, permalink, time)
 //   node bin/threads.mjs insights <mediaId>
 //   node bin/threads.mjs limits
 import { readFileSync } from "node:fs";
@@ -68,6 +69,7 @@ const commands = {
   },
   reply: () => T.reply(a, b),
   hide: () => T.hideReply(a, true),
+  post: () => T.getPost(a),
   insights: () => T.insights(a),
   limits: () => T.publishingLimit(),
 };

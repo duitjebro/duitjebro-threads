@@ -1,0 +1,35 @@
+# Topic Ledger standard (Arman, 4 Dec 2026)
+
+Every row of the `Topic Ledger` tab follows this exactly. Every job writes rows this way, and the Haiku ledger keeper (see the skill) checks and repairs them.
+
+## One row = exactly 8 cells, in this order
+
+| Col | Name | Allowed values |
+|---|---|---|
+| A | Date | `YYYY-MM-DD`, Malaysia date of posting (or the intended posting day for a draft). Never a time, never "MYT". |
+| B | Platform | Exactly one of `Threads`, `TikTok`, `Instagram`, `Facebook`. No post counts or lengths here ("Threads (4-post thread)" becomes `Threads`). |
+| C | Pillar | One of: `Medical and hospital`, `Critical illness and income`, `Hibah, faraid and family`, `Myth vs fact`, `Money basics`, `Debt and loans`, `Retirement and EPF`, `Investing and scams`, `Life stages`, `Real-life scenarios`, `Product explainers`, `Behind the scenes`. |
+| D | Topic | The topic in a few words, then the source tag in brackets: `(topic-bank #NN)`, `(topic-bank #NN, recycled)`, `(Pain Points row NN)` or `(viral: <story>)`. No process notes ("scene-led, tiada sumber") here: they go in the Bot Log. |
+| E | Angle | The framing. Starts with `Provocative: ` on a provocative run and `Viral: ` on a viral run; otherwise the plain angle. Never empty. |
+| F | Hook | The first line of post 1, copied exactly. Never empty, never a status word. |
+| G | Status | Exactly one of `Posted`, `Drafted`, `Checked`, `Past post (Content DNA)`. |
+| H | Link | The root permalink `https://www.threads.com/@duit.jebro/post/<code>` when Status is `Posted`; empty otherwise. |
+
+- Write all 8 cells every time, in order. A cell with nothing in it is sent as an empty string `""`, never skipped, so the cells after it do not shift left.
+- Append with `append_values` to `'Topic Ledger'!A1`. Never write to a fixed row number.
+- No blank rows inside the table. New rows go straight under the last row.
+- Rows stay in date order (oldest at the top).
+
+## What the keeper flags and fixes
+
+| Problem | Fix |
+|---|---|
+| Fewer or more than 8 cells, or values in the wrong column (a status in Hook, a link in Status) | Put each value back in its column |
+| Hook empty | Copy the first line of post 1 from Threads (`node bin/threads.mjs post <rootId>`; the root id is in the Bot Log row with the same link) |
+| Status not one of the 4 values | Set it from the evidence: a link means `Posted` |
+| Platform with extra words | Cut to the plain platform name |
+| Date not `YYYY-MM-DD` | Rewrite it as `YYYY-MM-DD` |
+| Blank rows inside the table, or a row far below the rest | Move the stray row up into the first blank row, then clear its old place |
+| `Posted` without a link, or a link that is not a @duit.jebro permalink | Find the link in the Bot Log; if none, flag it for Arman (do not guess) |
+
+Each fix gets one `Bot Log` row: type `ledger-fix`, Target id = the ledger row number, Notes = what was wrong and what was changed. Anything the keeper cannot fix safely gets type `ledger-flag` instead, for Arman.
