@@ -74,12 +74,14 @@ export function checkThread(posts, thread = {}) {
   const {
     minPostsPerThread = 4, maxPostsPerThread = 5, maxFigures = 2, maxEmojisPerPost = 3,
     ctaLink = "duitjebro.netlify.app/?src=threads", signOff = "Duit Je Bro",
+    ctaMode = "link", ctaKeywords = {},
   } = thread;
   const problems = [];
   const say = (i, msg) => problems.push(`post ${i + 1}: ${msg}`);
 
-  if (posts.length < minPostsPerThread || posts.length > maxPostsPerThread) {
-    problems.push(`thread has ${posts.length} posts (needs ${minPostsPerThread}-${maxPostsPerThread})`);
+  // A single post is allowed (Arman, 7 Dec: every other thread is one post); otherwise min-max posts.
+  if (posts.length !== 1 && (posts.length < minPostsPerThread || posts.length > maxPostsPerThread)) {
+    problems.push(`thread has ${posts.length} posts (needs 1, or ${minPostsPerThread}-${maxPostsPerThread})`);
   }
 
   posts.forEach((t, i) => {
@@ -114,7 +116,13 @@ export function checkThread(posts, thread = {}) {
 
   const last = posts[posts.length - 1] || "";
   const lastLines = last.split("\n").map((l) => l.trim()).filter(Boolean);
-  if (!lastLines.includes(`👉🏻 ${ctaLink}`)) problems.push(`last post needs the line "👉🏻 ${ctaLink}" on its own`);
+  if (ctaMode === "keyword") {
+    // Keyword CTA (Arman, 7 Dec): "Comment MEDICAL ..." in the last post, no link anywhere in the thread.
+    const words = Object.keys(ctaKeywords);
+    const kw = new RegExp(`\\bcomment\\s+["“']?(${words.join("|")})\\b`, "i");
+    if (!words.length || !lastLines.some((l) => kw.test(l))) problems.push(`last post needs a keyword CTA line like "Comment ${words[0] || "MEDICAL"} kat bawah..." (keywords: ${words.join(", ")})`);
+    if (/duitjebro\.netlify\.app/i.test(posts.join("\n"))) problems.push("keyword CTA mode: no form link in the thread (the link goes in the reply to the keyword comment and in the bio)");
+  } else if (!lastLines.includes(`👉🏻 ${ctaLink}`)) problems.push(`last post needs the line "👉🏻 ${ctaLink}" on its own`);
   if (lastLines[lastLines.length - 1] !== signOff) problems.push(`last post must end with exactly "${signOff}"`);
 
   return problems;

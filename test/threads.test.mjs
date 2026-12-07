@@ -93,11 +93,20 @@ test("checkThread caps figures at 2 and emojis at 3 per post", () => {
 });
 
 test("checkThread enforces post count, CTA link line and sign-off", () => {
-  assert.match(checkThread(good.slice(0, 3)).join(), /needs 4-5/);
+  assert.match(checkThread(good.slice(0, 3)).join(), /needs 1, or 4-5/);
   const noTag = [...good.slice(0, 4), good[4].replace("/?src=threads", "")];
   assert.match(checkThread(noTag).join(" | "), /must be exactly/);
   const noSign = [...good.slice(0, 4), good[4].replace("\n\nDuit Je Bro", "")];
   assert.match(checkThread(noSign).join(), /must end with exactly/);
+});
+
+test("checkThread allows a single post and enforces the keyword CTA", () => {
+  const cfg = { ctaMode: "keyword", ctaKeywords: { MEDICAL: "", HIBAH: "" } };
+  const single = "Medical card you cover sampai BERAPA sebenarnya? 😬\n\nRamai tak pernah check had setahun dia.\n\nFollow saya untuk tip duit macam ni.\nComment MEDICAL kat bawah, saya reply dengan checklist.\n\nDuit Je Bro";
+  assert.deepEqual(checkThread([single], cfg), []);
+  assert.match(checkThread([single.replace("Comment MEDICAL", "Tulis apa-apa")], cfg).join(), /keyword CTA/);
+  assert.match(checkThread([single + "\n👉🏻 duitjebro.netlify.app/?src=threads"], cfg).join(" | "), /no form link/);
+  assert.match(checkThread(["a", "b"], cfg).join(), /needs 1, or 4-5/);
 });
 
 test.after(() => server.close());

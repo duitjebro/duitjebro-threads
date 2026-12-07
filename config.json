@@ -4,16 +4,28 @@
   "thread": {
     "minPostsPerThread": 4,
     "maxPostsPerThread": 5,
-    "threadsPerDay": 10,
-    "maxPostsPerDay": 50,
-    "minMinutesBetweenThreads": 80,
+    "threadsPerDay": 5,
+    "maxPostsPerDay": 25,
+    "minMinutesBetweenThreads": 160,
     "maxReviews": 2,
     "maxFigures": 2,
     "maxEmojisPerPost": 3,
-    "provocativeHooksPerDay": 5,
-    "provocativeWindows": ["09:30", "11:00", "15:30", "17:00", "21:00"],
+    "provocativeHooksPerDay": 3,
+    "provocativeWindows": [
+      "09:30",
+      "13:00",
+      "17:00"
+    ],
     "ctaLink": "duitjebro.netlify.app/?src=threads",
-    "signOff": "Duit Je Bro"
+    "signOff": "Duit Je Bro",
+    "singlePostEvery": 2,
+    "ctaMode": "keyword",
+    "ctaKeywords": {
+      "MEDICAL": "medical card, hospital bills",
+      "HIBAH": "hibah, faraid, family, home loan cover",
+      "KRITIKAL": "critical illness, income when sick",
+      "DUIT": "money, debt, saving, scams, retirement"
+    }
   },
   "sheet": {
     "id": "1v9ob-KNOLyxx7xV8NYyVqPgVlXBXSyhkGKnL4WlWkCs",
@@ -21,7 +33,9 @@
     "painPointTab": "Pain Points",
     "botLogTab": "Bot Log",
     "performanceTab": "Performance",
-    "forbiddenTabs": ["Leads"]
+    "forbiddenTabs": [
+      "Leads"
+    ]
   },
   "dnaDoc": "https://claude.ai/artifact/5QXthnfPhQHRN1T3XKQpHA",
   "engage": {
@@ -33,12 +47,19 @@
     "maxStrangerRepliesPerDay": 100,
     "strangerRunsPerDay": 24,
     "maxStrangerRepliesPerRun": 6,
-    "secondsBetweenStrangerReplies": [120, 420],
+    "secondsBetweenStrangerReplies": [
+      120,
+      420
+    ],
     "maxRepliesPerPersonPerDay": 2,
     "maxRepliesPerPostEver": 1,
     "lookbackHours": 6,
     "strangerBrand": "Etiqa",
-    "strangerProductPriority": ["hibah", "medical card", "critical illness"],
+    "strangerProductPriority": [
+      "hibah",
+      "medical card",
+      "critical illness"
+    ],
     "intentKeywords": [
       "quotation takaful",
       "quote takaful",
