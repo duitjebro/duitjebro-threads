@@ -93,6 +93,8 @@
       "simpan duit",
       "wasiat",
       "faraid"
-    ]
+    ],
+    "mode": "draft",
+    "draftTab": "Reply Drafts"
   }
 }
