@@ -138,6 +138,17 @@ input[type=text],input[type=tel],input[type=number]{width:100%;font:16px var(--b
 var LIVE = /(^|\.)duitjebro\.netlify\.app$/.test(location.hostname);
 var SHEET_URL = 'https://script.google.com/macros/s/AKfycbxvTC13npS1lBrMUbdmKIg1kSFxtpkAzVu15u2zHTFZC3gFnXEKkxht0ZE4Mhwd8Gk1hw/exec';
 var WA_URL = 'https://wa.me/60123105543';
+var QUIZ = 'hibah';
+/* Quiz Stats web app URL (Google Apps Script). Empty = nothing is counted. */
+var STATS_URL = '';
+function stat(ev, extra){
+  if(!LIVE || !STATS_URL) return;
+  try{
+    var d = {quiz:QUIZ, event:ev, src:SRC||'', lang:lang};
+    for(var k in (extra||{})) d[k]=extra[k];
+    fetch(STATS_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(d).toString()});
+  }catch(e){}
+}
 var SRC = (function(){var map={threads:'Threads',th:'Threads',tiktok:'TikTok',tt:'TikTok',instagram:'Instagram',ig:'Instagram',facebook:'Facebook',fb:'Facebook'};var s='';try{s=(new URLSearchParams(location.search).get('src')||'').toLowerCase()}catch(e){}return map[s]||''})();
 
 var T = {
@@ -216,9 +227,9 @@ function applyLang(){
   if(!$('result').hidden) renderResult();
   if(!LIVE){ $('previewNote').hidden=false; $('previewNote').textContent = lang==='ms' ? 'Preview: tiada apa dihantar atau disimpan.' : 'Preview: nothing is sent or saved.'; }
 }
-document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){lang=b.dataset.lang;applyLang()})});
+document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){lang=b.dataset.lang;try{localStorage.setItem('djbLang',lang)}catch(e){}applyLang()})});
 
-$('start').addEventListener('click',function(){ $('intro').hidden=true; $('quiz').hidden=false; idx=0; answers=[]; renderQ(); });
+$('start').addEventListener('click',function(){ stat('start'); $('intro').hidden=true; $('quiz').hidden=false; idx=0; answers=[]; renderQ(); });
 $('back').addEventListener('click',function(){
   if(idx===0){ $('quiz').hidden=true; $('intro').hidden=false; return; }
   idx--; answers.pop(); renderQ();
@@ -242,6 +253,7 @@ function score(){ var qs=T.ms.q; return answers.reduce(function(s,a,i){return s+
 function showResult(){
   var s=score(); level = s<=3?'low':(s<=8?'mid':'high');
   $('quiz').hidden=true; $('result').hidden=false; renderResult();
+  stat('result',{gap:T.ms.gap[level],score:s});
   $('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function renderResult(){
@@ -274,12 +286,15 @@ $('lf').addEventListener('submit',function(e){
           website:$('website').value,source:(SRC?SRC+' quiz':'Quiz')}).toString()});
     }catch(err){}
   }
+  stat('submit',{gap:T.ms.gap[level]});
   $('result').hidden=true; $('done').hidden=false;
   $('doneH').textContent=fill(t('done_h'),{name:nama});
   $('waBtn').href=url;
   $('done').scrollIntoView({behavior:'smooth',block:'start'});
 });
 
+/* open in the language the visitor chose: ?lang=en, or what they picked on the landing page */
+(function(){var l='';try{l=(new URLSearchParams(location.search).get('lang')||'').toLowerCase()}catch(e){}if(l!=='en'&&l!=='ms'){try{l=localStorage.getItem('djbLang')||''}catch(e){}}if(l==='en')lang='en';})();
 applyLang();
 </script>
 </body>
