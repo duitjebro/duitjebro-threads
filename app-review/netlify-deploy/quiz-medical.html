@@ -160,7 +160,7 @@ var T = {
   res:{
    low:['Asas you nampak okay 👍','Tapi check juga had setahun dan had seumur hidup kad you, dan berapa lama kena tunggu sebelum boleh claim. Ramai tak pernah baca sampai hari masuk wad.'],
    mid:['Ada cover, tapi mungkin tak cukup','Kos hospital naik tiap tahun, dan kad dari company biasanya hilang bila you berhenti kerja. Bagus semak sekarang, masa you masih sihat.'],
-   high:['Satu bil hospital boleh kacau simpanan you 😬','Tanpa medical card sendiri, deposit dan bil hospital swasta boleh jadi beban besar. Biasanya lagi awal ambil masa sihat, lagi banyak pilihan you ada.']
+   high:['AWAS!!! Satu bil hospital boleh kacau simpanan you 😬','Tanpa medical card sendiri, deposit dan bil hospital swasta boleh jadi beban besar. Biasanya lagi awal ambil masa sihat, lagi banyak pilihan you ada.']
   },
   q:[
    ['Umur you sekarang?',[['18 hingga 30',1],['31 hingga 45',2],['46 hingga 60',3],['Lebih 60',3]]],
@@ -190,7 +190,7 @@ var T = {
   res:{
    low:['Your basics look okay 👍','But do check your card\'s yearly and lifetime limits, and how long you must wait before you can claim. Most people only read them on the day they\'re admitted.'],
    mid:['You have some cover, but it may not be enough','Hospital costs rise every year, and a company card usually ends when you leave the job. It\'s worth checking now, while you\'re healthy.'],
-   high:['One hospital bill could wipe out your savings 😬','Without your own medical card, a private hospital deposit and bill can be a heavy load. Usually, the earlier you get cover while healthy, the more options you have.']
+   high:['WARNING!!! One hospital bill could wipe out your savings 😬','Without your own medical card, a private hospital deposit and bill can be a heavy load. Usually, the earlier you get cover while healthy, the more options you have.']
   },
   q:[
    ['How old are you?',[['18 to 30',1],['31 to 45',2],['46 to 60',3],['Over 60',3]]],
@@ -240,7 +240,7 @@ function renderQ(){
 
 function score(){ var qs=T.ms.q; return answers.reduce(function(s,a,i){return s+qs[i][1][a][1]},0) }
 function showResult(){
-  var s=score(); level = s<=5?'low':(s<=11?'mid':'high');
+  var s=score(); level = s<=3?'low':(s<=8?'mid':'high');
   $('quiz').hidden=true; $('result').hidden=false; renderResult();
   $('result').scrollIntoView({behavior:'smooth',block:'start'});
 }

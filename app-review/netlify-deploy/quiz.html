@@ -160,7 +160,7 @@ var T = {
   res:{
    low:['Asas you nampak kukuh 👍','Bagus. Tapi pastikan penerima yang you namakan masih betul, dan family tahu kat mana dokumen you. Benda kecil ni yang selalu orang terlepas.'],
    mid:['Ada perlindungan, tapi mungkin tak cukup','Ramai baru sedar perlindungan dah tak padan bila hidup berubah: kahwin, anak, loan. Kalau jadi apa-apa, family boleh jadi tersepit sementara urusan harta selesai.'],
-   high:['Family you boleh jadi tersepit 😬','Kalau jadi apa-apa, duit boleh jadi tersekat sementara urusan faraid selesai, dan bil tak tunggu. Hibah boleh bantu duit sampai ke family lebih cepat, ikut syarat plan.']
+   high:['AWAS!!! Family you boleh jadi tersepit 😬','Kalau jadi apa-apa, duit boleh jadi tersekat sementara urusan faraid selesai, dan bil tak tunggu. Hibah boleh bantu duit sampai ke family lebih cepat, ikut syarat plan.']
   },
   q:[
    ['Status perkahwinan you?',[['Bujang',0],['Berkahwin',2],['Duda / janda',2]]],
@@ -190,7 +190,7 @@ var T = {
   res:{
    low:['Your basics look solid 👍','Good. Just make sure the person you named is still right, and your family knows where your documents are. Those small things are what people often miss.'],
    mid:['You have some cover, but it may not be enough','Many people only notice their cover no longer fits after life changes: marriage, children, a loan. If something happens, your family could be stretched while the estate is settled.'],
-   high:['Your family could be stuck 😬','If something happens, money can be held up while faraid is settled, and the bills don\'t wait. Hibah can help money reach your family faster, subject to the plan\'s terms.']
+   high:['WARNING!!! Your family could be stuck 😬','If something happens, money can be held up while faraid is settled, and the bills don\'t wait. Hibah can help money reach your family faster, subject to the plan\'s terms.']
   },
   q:[
    ['Your marital status?',[['Single',0],['Married',2],['Divorced / widowed',2]]],
@@ -240,7 +240,7 @@ function renderQ(){
 
 function score(){ var qs=T.ms.q; return answers.reduce(function(s,a,i){return s+qs[i][1][a][1]},0) }
 function showResult(){
-  var s=score(); level = s<=5?'low':(s<=11?'mid':'high');
+  var s=score(); level = s<=3?'low':(s<=8?'mid':'high');
   $('quiz').hidden=true; $('result').hidden=false; renderResult();
   $('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
