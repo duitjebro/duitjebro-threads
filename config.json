@@ -4,17 +4,16 @@
   "thread": {
     "minPostsPerThread": 4,
     "maxPostsPerThread": 5,
-    "threadsPerDay": 5,
-    "maxPostsPerDay": 25,
-    "minMinutesBetweenThreads": 160,
+    "threadsPerDay": 3,
+    "maxPostsPerDay": 15,
+    "minMinutesBetweenThreads": 120,
     "maxReviews": 2,
     "maxFigures": 2,
     "maxEmojisPerPost": 3,
-    "provocativeHooksPerDay": 3,
+    "provocativeHooksPerDay": 2,
     "provocativeWindows": [
-      "09:30",
-      "13:00",
-      "17:00"
+      "08:00",
+      "20:30"
     ],
     "ctaLink": "duitjebro.netlify.app/?src=threads",
     "signOff": "Duit Je Bro",
@@ -25,7 +24,21 @@
       "HIBAH": "hibah, faraid, family, home loan cover",
       "KRITIKAL": "critical illness, income when sick",
       "DUIT": "money, debt, saving, scams, retirement"
-    }
+    },
+    "postingSlots": [
+      "08:00",
+      "12:30",
+      "20:30"
+    ],
+    "formats": [
+      "Story",
+      "Myth",
+      "Number",
+      "Choice",
+      "News",
+      "Client question",
+      "Checklist"
+    ]
   },
   "sheet": {
     "id": "1v9ob-KNOLyxx7xV8NYyVqPgVlXBXSyhkGKnL4WlWkCs",

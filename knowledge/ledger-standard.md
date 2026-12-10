@@ -10,7 +10,7 @@ Every row of the `Topic Ledger` tab follows this exactly. Every job writes rows 
 | B | Platform | Exactly one of `Threads`, `TikTok`, `Instagram`, `Facebook`. No post counts or lengths here ("Threads (4-post thread)" becomes `Threads`). |
 | C | Pillar | One of: `Medical and hospital`, `Critical illness and income`, `Hibah, faraid and family`, `Myth vs fact`, `Money basics`, `Debt and loans`, `Retirement and EPF`, `Investing and scams`, `Life stages`, `Real-life scenarios`, `Product explainers`, `Behind the scenes`. |
 | D | Topic | The topic in a few words, then the source tag in brackets: `(topic-bank #NN)`, `(topic-bank #NN, recycled)`, `(Pain Points row NN)` or `(viral: <story>)`. No process notes ("scene-led, tiada sumber") here: they go in the Bot Log. |
-| E | Angle | The framing. Starts with `Provocative: ` on a provocative run and `Viral: ` on a viral run; otherwise the plain angle. Never empty. |
+| E | Angle | Prefixes in this order when they apply: `Provocative: `, `Viral: `, `Single: `, then the format (`Story: `, `Myth: `, `Number: `, `Choice: `, `News: `, `Client question: `, `Checklist: `), then the plain angle. Never empty. |
 | F | Hook | The first line of post 1, copied exactly. Never empty, never a status word. |
 | G | Status | Exactly one of `Posted`, `Drafted`, `Checked`, `Past post (Content DNA)`. |
 | H | Link | The root permalink `https://www.threads.com/@duit.jebro/post/<code>` when Status is `Posted`; empty otherwise. |
