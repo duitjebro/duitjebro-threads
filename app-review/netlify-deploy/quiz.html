@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz Hibah | Duit Je Bro</title>
+<meta name="description" content="Family you selamat ke kalau you takde esok? Quiz 1 minit, tengok protection gap you.">
+<meta name="theme-color" content="#efe9dc">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat+Brush&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#efe9dc; --card:#fbf8f1; --ink:#0e3b2c; --muted:#3f5f52; --line:#d9cfba;
+  --green:#22b573; --green-deep:#128a52; --yellow:#ffd93d; --error:#b3261e;
+  --low:#128a52; --mid:#b97a00; --high:#b3261e;
+  --display:'Anton','Arial Narrow',Impact,sans-serif;
+  --body:'Helvetica Neue',Helvetica,Arial,sans-serif;
+  --hand:'Caveat Brush','Segoe Print',cursive;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin-inline:auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand{font-family:var(--display);font-size:22px;letter-spacing:.02em;color:var(--ink);text-decoration:none}
+.lang{display:flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.lang button{font:600 13px var(--body);background:none;border:0;padding:6px 12px;color:var(--ink);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:24px 20px;box-shadow:0 20px 44px -26px rgba(14,59,44,.45)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,8vw,42px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(24px,6vw,30px);line-height:1.15;margin:0 0 16px;text-wrap:balance}
+.hand{font-family:var(--hand);color:var(--green-deep);font-size:22px;margin:0 0 6px}
+p{margin:0 0 14px}
+.muted{color:var(--muted);font-size:15px}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;width:100%;font:700 17px var(--body);color:#fff;background:var(--green-deep);border:0;border-radius:999px;padding:15px 20px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.lang button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.ghost{background:none;color:var(--muted);border:0;font:600 15px var(--body);padding:10px 0;cursor:pointer}
+.bar{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .3s ease}
+.step{font-size:13px;color:var(--muted);margin-bottom:14px;font-variant-numeric:tabular-nums}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font:600 16px var(--body);color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}
+.opt:hover{border-color:var(--green-deep)}
+.gap{display:inline-block;font:700 14px var(--body);letter-spacing:.08em;padding:6px 14px;border-radius:999px;color:#fff;margin-bottom:12px}
+.gap.low{background:var(--low)} .gap.mid{background:var(--mid)} .gap.high{background:var(--high)}
+.meter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 18px}
+.meter span{height:10px;border-radius:999px;background:var(--line)}
+.meter.low span:nth-child(1){background:var(--low)}
+.meter.mid span:nth-child(-n+2){background:var(--mid)}
+.meter.high span{background:var(--high)}
+label.f{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
+input[type=text],input[type=tel],input[type=number]{width:100%;font:16px var(--body);padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;margin:16px 0 6px;font-size:14px;color:var(--muted)}
+.check input{margin-top:3px;width:18px;height:18px;flex:none}
+.err{display:none;color:var(--error);font-size:14px;margin:6px 0 0}
+.err.show{display:block}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.note{font-size:13px;color:var(--muted);margin-top:16px}
+.note a{color:var(--green-deep)}
+.preview{background:var(--yellow);color:var(--ink);font-size:14px;font-weight:600;border-radius:12px;padding:10px 14px;margin-bottom:16px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/">DUIT JE BRO</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="ms" aria-pressed="true">BM</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+
+  <div class="preview" id="previewNote" hidden></div>
+
+  <!-- intro -->
+  <section class="card" id="intro">
+    <p class="hand" data-t="intro_hand"></p>
+    <h1 data-t="intro_h"></h1>
+    <p data-t="intro_p"></p>
+    <button class="btn" type="button" id="start" data-t="start"></button>
+    <p class="note" data-t="intro_note"></p>
+  </section>
+
+  <!-- questions -->
+  <section class="card" id="quiz" hidden>
+    <div class="bar" aria-hidden="true"><i id="barFill" style="width:0"></i></div>
+    <div class="step" id="stepText"></div>
+    <h2 id="qText"></h2>
+    <div class="opts" id="opts"></div>
+    <button class="ghost" type="button" id="back" data-t="back"></button>
+  </section>
+
+  <!-- result + contact -->
+  <section class="card" id="result" hidden>
+    <span class="gap" id="gapPill"></span>
+    <div class="meter" id="meter" aria-hidden="true"><span></span><span></span><span></span></div>
+    <h2 id="resH"></h2>
+    <p id="resP"></p>
+    <p class="muted" data-t="res_next"></p>
+
+    <form id="lf" novalidate>
+      <label class="f" for="nama" data-t="f_name"></label>
+      <input type="text" id="nama" autocomplete="given-name">
+      <p class="err" id="e-nama" data-t="e_name"></p>
+
+      <label class="f" for="fon" data-t="f_phone"></label>
+      <input type="tel" id="fon" inputmode="tel" autocomplete="tel" placeholder="012-345 6789">
+      <p class="err" id="e-fon" data-t="e_phone"></p>
+
+      <label class="f" for="umur" data-t="f_age"></label>
+      <input type="number" id="umur" inputmode="numeric" min="18" max="70">
+      <p class="err" id="e-umur" data-t="e_age"></p>
+
+      <div class="hp" aria-hidden="true"><label for="website">Website</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+
+      <label class="check"><input type="checkbox" id="setuju"><span data-t="consent"></span></label>
+      <p class="err" id="e-setuju" data-t="e_consent"></p>
+
+      <button class="btn" type="submit" style="margin-top:14px" data-t="send"></button>
+    </form>
+    <p class="note"><span data-t="privacy"></span> <a href="/privacy.html" data-t="privacy_link"></a></p>
+  </section>
+
+  <!-- done -->
+  <section class="card" id="done" hidden>
+    <p class="hand" data-t="done_hand"></p>
+    <h2 id="doneH"></h2>
+    <p data-t="done_p"></p>
+    <a class="btn" id="waBtn" href="#" target="_blank" rel="noopener" data-t="wa_btn"></a>
+  </section>
+</div>
+
+<script>
+/* Live only on the real site; anywhere else (a preview) nothing is sent or saved. */
+var LIVE = /(^|\.)duitjebro\.netlify\.app$/.test(location.hostname);
+var SHEET_URL = 'https://script.google.com/macros/s/AKfycbxvTC13npS1lBrMUbdmKIg1kSFxtpkAzVu15u2zHTFZC3gFnXEKkxht0ZE4Mhwd8Gk1hw/exec';
+var WA_URL = 'https://wa.me/60123105543';
+var SRC = (function(){var map={threads:'Threads',th:'Threads',tiktok:'TikTok',tt:'TikTok',instagram:'Instagram',ig:'Instagram',facebook:'Facebook',fb:'Facebook'};var s='';try{s=(new URLSearchParams(location.search).get('src')||'').toLowerCase()}catch(e){}return map[s]||''})();
+
+var T = {
+ ms:{
+  intro_hand:'Quiz 1 minit', intro_h:'Family you selamat ke kalau you takde esok?',
+  intro_p:'6 soalan ringkas. Lepas tu you nampak protection gap you: rendah, sederhana atau tinggi.',
+  start:'Mula quiz', intro_note:'Tak perlu IC atau maklumat kesihatan.', back:'← Soalan sebelum',
+  step:'Soalan {n} daripada {t}',
+  res_next:'Nak saya semak betul-betul untuk family you? Isi 3 benda ni, saya WhatsApp you.',
+  f_name:'Nama', f_phone:'No. WhatsApp', f_age:'Umur',
+  e_name:'Isi nama dulu.', e_phone:'Nombor tak lengkap. Contoh: 012-345 6789', e_age:'Umur antara 18 hingga 70.',
+  consent:'Saya setuju Arman guna detail ni untuk semak perlindungan saya dan contact saya di WhatsApp.',
+  e_consent:'Tick kotak ni dulu.', send:'Hantar & buka WhatsApp',
+  privacy:'Detail you selamat dan hanya untuk semakan ni.', privacy_link:'Polisi privasi',
+  done_hand:'Terima kasih!', done_h:'Dah dapat, {name}.',
+  done_p:'WhatsApp tengah buka dengan mesej yang dah siap. Tekan Send, nanti saya reply.',
+  wa_btn:'WhatsApp tak buka? Tekan sini',
+  wa_msg:'Hi Arman, saya {name}. Saya dah buat quiz hibah, gap saya: {gap}. Boleh tolong semak?',
+  gap:{low:'RENDAH',mid:'SEDERHANA',high:'TINGGI'},
+  res:{
+   low:['Asas you nampak kukuh 👍','Bagus. Tapi pastikan penerima yang you namakan masih betul, dan family tahu kat mana dokumen you. Benda kecil ni yang selalu orang terlepas.'],
+   mid:['Ada perlindungan, tapi mungkin tak cukup','Ramai baru sedar perlindungan dah tak padan bila hidup berubah: kahwin, anak, loan. Kalau jadi apa-apa, family boleh jadi tersepit sementara urusan harta selesai.'],
+   high:['Family you boleh jadi tersepit 😬','Kalau jadi apa-apa, duit boleh jadi tersekat sementara urusan faraid selesai, dan bil tak tunggu. Hibah boleh bantu duit sampai ke family lebih cepat, ikut syarat plan.']
+  },
+  q:[
+   ['Status perkahwinan you?',[['Bujang',0],['Berkahwin',2],['Duda / janda',2]]],
+   ['Berapa anak atau tanggungan you?',[['Tiada',0],['1 hingga 2',2],['3 atau lebih',3]]],
+   ['Siapa pencari nafkah utama family?',[['Saya sorang',3],['Saya dan pasangan',1],['Bukan saya',0]]],
+   ['Ada loan rumah atau kereta?',[['Tiada',0],['Ada satu',1],['Ada dua atau lebih',2]]],
+   ['Dah ada hibah atau takaful nyawa sendiri (bukan dari company)?',[['Ada, dan saya tahu jumlahnya',0],['Ada, tapi tak pasti cukup',2],['Tiada',3]]],
+   ['Kalau gaji you berhenti esok, simpanan family tahan berapa lama?',[['Lebih 12 bulan',0],['3 hingga 12 bulan',2],['Kurang 3 bulan',3],['Tak pasti',2]]]
+  ]
+ },
+ en:{
+  intro_hand:'1-minute quiz', intro_h:'Would your family be okay if you were gone tomorrow?',
+  intro_p:'6 quick questions. Then you see your protection gap: low, medium or high.',
+  start:'Start the quiz', intro_note:'No IC or health details needed.', back:'← Previous question',
+  step:'Question {n} of {t}',
+  res_next:'Want me to check it properly for your family? Fill in these 3 things and I\'ll WhatsApp you.',
+  f_name:'Name', f_phone:'WhatsApp number', f_age:'Age',
+  e_name:'Please enter your name.', e_phone:'Incomplete number. Example: 012-345 6789', e_age:'Age between 18 and 70.',
+  consent:'I agree that Arman may use these details to review my protection and contact me on WhatsApp.',
+  e_consent:'Please tick this box.', send:'Send & open WhatsApp',
+  privacy:'Your details are kept safe and used only for this review.', privacy_link:'Privacy policy',
+  done_hand:'Thank you!', done_h:'Got it, {name}.',
+  done_p:'WhatsApp is opening with a ready message. Tap Send and I\'ll reply.',
+  wa_btn:'WhatsApp didn\'t open? Tap here',
+  wa_msg:'Hi Arman, I\'m {name}. I did the hibah quiz and my gap is: {gap}. Could you help me check?',
+  gap:{low:'LOW',mid:'MEDIUM',high:'HIGH'},
+  res:{
+   low:['Your basics look solid 👍','Good. Just make sure the person you named is still right, and your family knows where your documents are. Those small things are what people often miss.'],
+   mid:['You have some cover, but it may not be enough','Many people only notice their cover no longer fits after life changes: marriage, children, a loan. If something happens, your family could be stretched while the estate is settled.'],
+   high:['Your family could be stuck 😬','If something happens, money can be held up while faraid is settled, and the bills don\'t wait. Hibah can help money reach your family faster, subject to the plan\'s terms.']
+  },
+  q:[
+   ['Your marital status?',[['Single',0],['Married',2],['Divorced / widowed',2]]],
+   ['How many children or dependants?',[['None',0],['1 to 2',2],['3 or more',3]]],
+   ['Who is the main earner in your family?',[['Only me',3],['Me and my spouse',1],['Not me',0]]],
+   ['Do you have a home or car loan?',[['None',0],['One',1],['Two or more',2]]],
+   ['Do you already have your own hibah or life takaful (not from your employer)?',[['Yes, and I know the amount',0],['Yes, but not sure it\'s enough',2],['No',3]]],
+   ['If your salary stopped tomorrow, how long would your family\'s savings last?',[['More than 12 months',0],['3 to 12 months',2],['Less than 3 months',3],['Not sure',2]]]
+  ]
+ }
+};
+
+var lang = 'ms', idx = 0, answers = [], level = '';
+function $(id){return document.getElementById(id)}
+function t(k){return T[lang][k]}
+function fill(s,o){return s.replace(/\{(\w+)\}/g,function(_,k){return o[k]})}
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(function(el){el.textContent = t(el.getAttribute('data-t'))});
+  document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed', b.dataset.lang===lang)});
+  if(!$('quiz').hidden) renderQ();
+  if(!$('result').hidden) renderResult();
+  if(!LIVE){ $('previewNote').hidden=false; $('previewNote').textContent = lang==='ms' ? 'Preview: tiada apa dihantar atau disimpan.' : 'Preview: nothing is sent or saved.'; }
+}
+document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){lang=b.dataset.lang;applyLang()})});
+
+$('start').addEventListener('click',function(){ $('intro').hidden=true; $('quiz').hidden=false; idx=0; answers=[]; renderQ(); });
+$('back').addEventListener('click',function(){
+  if(idx===0){ $('quiz').hidden=true; $('intro').hidden=false; return; }
+  idx--; answers.pop(); renderQ();
+});
+
+function renderQ(){
+  var qs=t('q'), q=qs[idx];
+  $('stepText').textContent = fill(t('step'),{n:idx+1,t:qs.length});
+  $('barFill').style.width = (idx/qs.length*100)+'%';
+  $('qText').textContent = q[0];
+  var box=$('opts'); box.innerHTML='';
+  q[1].forEach(function(o,i){
+    var b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=o[0];
+    b.addEventListener('click',function(){ answers[idx]=i; idx++; if(idx<qs.length) renderQ(); else showResult(); });
+    box.appendChild(b);
+  });
+  $('back').textContent = t('back');
+}
+
+function score(){ var qs=T.ms.q; return answers.reduce(function(s,a,i){return s+qs[i][1][a][1]},0) }
+function showResult(){
+  var s=score(); level = s<=5?'low':(s<=10?'mid':'high');
+  $('quiz').hidden=true; $('result').hidden=false; renderResult();
+  $('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderResult(){
+  $('gapPill').className='gap '+level; $('gapPill').textContent=(lang==='ms'?'GAP ':'GAP: ')+t('gap')[level];
+  $('meter').className='meter '+level;
+  $('resH').textContent=t('res')[level][0]; $('resP').textContent=t('res')[level][1];
+}
+
+function normPhone(raw){var d=String(raw||'').replace(/\D/g,'');if(d.indexOf('60')===0)d=d.slice(2);if(d.charAt(0)==='0')d=d.slice(1);return /^1\d{8,9}$/.test(d)?'60'+d:''}
+function show(id,on){$('e-'+id).classList.toggle('show',on)}
+$('lf').addEventListener('input',function(e){ if(e.target.id) show(e.target.id,false) });
+
+$('lf').addEventListener('submit',function(e){
+  e.preventDefault();
+  var nama=$('nama').value.trim(), fon=normPhone($('fon').value), umur=parseInt($('umur').value,10), ok=$('setuju').checked;
+  var bad={nama:!nama,fon:!fon,umur:!(umur>=18&&umur<=70),setuju:!ok}, first=null;
+  for(var k in bad){show(k,bad[k]); if(bad[k]&&!first) first=k;}
+  if(first){ $(first).focus(); return; }
+
+  var gapWord=T[lang].gap[level];
+  var msg=fill(t('wa_msg'),{name:nama,gap:gapWord});
+  var url=WA_URL+'?text='+encodeURIComponent(msg);
+  var qsMs=T.ms.q, summary=answers.map(function(a,i){return qsMs[i][1][a][0]}).join('; ');
+  if(LIVE){
+    window.open(url,'_blank','noopener');
+    try{
+      fetch(SHEET_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:new URLSearchParams({name:nama,age:umur,phone:fon,gender:'',smoker:'',plan:'Hibah',
+          condition:'Quiz hibah: gap '+T.ms.gap[level]+' ('+score()+'/16). '+summary,
+          website:$('website').value,source:(SRC?SRC+' quiz':'Quiz')}).toString()});
+    }catch(err){}
+  }
+  $('result').hidden=true; $('done').hidden=false;
+  $('doneH').textContent=fill(t('done_h'),{name:nama});
+  $('waBtn').href=url;
+  $('done').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+applyLang();
+</script>
+</body>
+</html>
