@@ -166,9 +166,9 @@ var T = {
    ['Status perkahwinan you?',[['Bujang',0],['Berkahwin',2],['Duda / janda',2]]],
    ['Berapa anak atau tanggungan you?',[['Tiada',0],['1 hingga 2',2],['3 atau lebih',3]]],
    ['Siapa pencari nafkah utama family?',[['Saya sorang',3],['Saya dan pasangan',1],['Bukan saya',0]]],
-   ['Ada loan rumah atau kereta?',[['Tiada',0],['Ada satu',1],['Ada dua atau lebih',2]]],
+   ['Berapa loan you ada sekarang? (rumah, kereta, peribadi)',[['Tiada',0],['1',1],['2',2],['3 atau lebih',3]]],
    ['Dah ada hibah atau takaful nyawa sendiri (bukan dari company)?',[['Ada, dan saya tahu jumlahnya',0],['Ada, tapi tak pasti cukup',2],['Tiada',3]]],
-   ['Kalau gaji you berhenti esok, simpanan family tahan berapa lama?',[['Lebih 12 bulan',0],['3 hingga 12 bulan',2],['Kurang 3 bulan',3],['Tak pasti',2]]]
+   ['Berapa lama emergency fund yang you dah prepare untuk you & family?',[['Belum ada lagi',3],['Kurang 3 bulan',3],['3 hingga 6 bulan',2],['6 hingga 12 bulan',1],['Lebih 12 bulan',0]]]
   ]
  },
  en:{
@@ -196,9 +196,9 @@ var T = {
    ['Your marital status?',[['Single',0],['Married',2],['Divorced / widowed',2]]],
    ['How many children or dependants?',[['None',0],['1 to 2',2],['3 or more',3]]],
    ['Who is the main earner in your family?',[['Only me',3],['Me and my spouse',1],['Not me',0]]],
-   ['Do you have a home or car loan?',[['None',0],['One',1],['Two or more',2]]],
+   ['How many loans do you have right now? (home, car, personal)',[['None',0],['1',1],['2',2],['3 or more',3]]],
    ['Do you already have your own hibah or life takaful (not from your employer)?',[['Yes, and I know the amount',0],['Yes, but not sure it\'s enough',2],['No',3]]],
-   ['If your salary stopped tomorrow, how long would your family\'s savings last?',[['More than 12 months',0],['3 to 12 months',2],['Less than 3 months',3],['Not sure',2]]]
+   ['How long an emergency fund have you prepared for you & your family?',[['None yet',3],['Less than 3 months',3],['3 to 6 months',2],['6 to 12 months',1],['More than 12 months',0]]]
   ]
  }
 };
@@ -240,7 +240,7 @@ function renderQ(){
 
 function score(){ var qs=T.ms.q; return answers.reduce(function(s,a,i){return s+qs[i][1][a][1]},0) }
 function showResult(){
-  var s=score(); level = s<=5?'low':(s<=10?'mid':'high');
+  var s=score(); level = s<=5?'low':(s<=11?'mid':'high');
   $('quiz').hidden=true; $('result').hidden=false; renderResult();
   $('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -270,7 +270,7 @@ $('lf').addEventListener('submit',function(e){
     try{
       fetch(SHEET_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded'},
         body:new URLSearchParams({name:nama,age:umur,phone:fon,gender:'',smoker:'',plan:'Hibah',
-          condition:'Quiz hibah: gap '+T.ms.gap[level]+' ('+score()+'/16). '+summary,
+          condition:'Quiz hibah: gap '+T.ms.gap[level]+' ('+score()+'/17). '+summary,
           website:$('website').value,source:(SRC?SRC+' quiz':'Quiz')}).toString()});
     }catch(err){}
   }
