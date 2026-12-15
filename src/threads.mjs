@@ -91,7 +91,9 @@ export async function publishPost(text, { replyToId, replyControl } = {}) {
 }
 
 // A thread = root post plus a chain where each post replies to the previous one.
-export async function publishThread(posts, { replyControl } = {}) {
+export async function publishThread(posts, { replyControl, mark = "" } = {}) {
+  // The bot's invisible marker goes at the end of the first post (see src/slots.mjs).
+  if (mark) posts = [posts[0] + mark, ...posts.slice(1)];
   const problems = checkPosts(posts);
   if (problems.length) throw new Error(problems.join("; "));
   const published = [];

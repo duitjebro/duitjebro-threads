@@ -109,4 +109,37 @@ test("checkThread allows a single post and enforces the keyword CTA", () => {
   assert.match(checkThread(["a", "b"], cfg).join(), /needs 1, or 4-5/);
 });
 
+const S = await import("../src/slots.mjs");
+test("slot markers are invisible and readable", () => {
+  const m = S.markFor({ provocative: true, single: true });
+  assert.deepEqual(S.readMark("Hook line" + m), { provocative: true, single: true });
+  assert.equal(S.readMark("Arman's own post"), null);
+});
+
+test("decide follows the slots from Threads posts", () => {
+  const thread = { postingSlots: ["08:00", "12:30", "20:30"], threadsPerDay: 3, minMinutesBetweenThreads: 120, provocativeWindows: ["08:00", "20:30"], singlePostEvery: 2 };
+  const at = (myt) => new Date(Date.parse(myt.replace(" ", "T") + ":00+08:00"));
+  const bot = (myt, o) => ({ id: myt, timestamp: at(myt).toISOString(), text: "x" + S.markFor(o) });
+  // 07:45: nothing due yet
+  assert.equal(S.decide({ posts: [], now: at("2026-12-16 07:45"), thread }).post, false);
+  // 08:15: first slot, provocative, multi
+  let d = S.decide({ posts: [{ id: "a", timestamp: at("2026-12-16 07:50").toISOString(), text: "Arman's own post" }], now: at("2026-12-16 08:15"), thread });
+  assert.equal(d.post, true); assert.equal(d.slot, "08:00"); assert.equal(d.provocative, true); assert.equal(d.single, false);
+  // 12:15: first done, noon slot not due yet
+  d = S.decide({ posts: [bot("2026-12-16 08:16", { provocative: true })], now: at("2026-12-16 12:15"), thread });
+  assert.equal(d.post, false); assert.match(d.reason, /12:30/);
+  // 12:35: noon slot, viral, single, not provocative
+  d = S.decide({ posts: [bot("2026-12-16 08:16", { provocative: true })], now: at("2026-12-16 12:35"), thread });
+  assert.equal(d.post, true); assert.equal(d.viral, true); assert.equal(d.single, true); assert.equal(d.provocative, false);
+  // 20:16: two done, evening slot not due -> no post (the 12 Dec bug)
+  d = S.decide({ posts: [bot("2026-12-16 08:16", {}), bot("2026-12-16 12:36", { single: true })], now: at("2026-12-16 20:16"), thread });
+  assert.equal(d.post, false);
+  // yesterday's posts never count
+  d = S.decide({ posts: [bot("2026-12-15 20:36", {})], now: at("2026-12-16 08:10"), thread });
+  assert.equal(d.post, true); assert.equal(d.postedToday, 0);
+  // legacy (unmarked) bot post counted by id
+  d = S.decide({ posts: [{ id: "L1", timestamp: at("2026-12-16 08:16").toISOString(), text: "old" }], now: at("2026-12-16 09:00"), thread, legacyIds: ["L1"] });
+  assert.equal(d.post, false); assert.equal(d.postedToday, 1);
+});
+
 test.after(() => server.close());

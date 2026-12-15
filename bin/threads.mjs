@@ -3,7 +3,9 @@
 //   node bin/threads.mjs whoami
 //   node bin/threads.mjs diag                         (connection check, prints no secrets)
 //   node bin/threads.mjs check-thread thread.json      (no posting; length, banned words, jargon, figures, emojis, CTA)
-//   node bin/threads.mjs publish-thread thread.json    ({"posts":["...", "..."]})
+//   node bin/threads.mjs publish-thread thread.json [--mark [--provocative]]   ({"posts":["...", "..."]})
+//   node bin/threads.mjs slot-check                    (does this run post now? which slot? from Threads itself)
+//   node bin/threads.mjs now                           (exact Malaysia time for Bot Log timestamps)
 //   node bin/threads.mjs my-posts [limit]
 //   node bin/threads.mjs my-replies [limit]           (our replies, incl. on other people's threads)
 //   node bin/threads.mjs replies <mediaId>            (direct replies to one post or reply)
@@ -19,6 +21,7 @@
 import { readFileSync } from "node:fs";
 import * as T from "../src/threads.mjs";
 import { checkThread, figures } from "../src/checks.mjs";
+import { decide, markFor, myt } from "../src/slots.mjs";
 
 const [cmd, a, b] = process.argv.slice(2);
 const out = (x) => console.log(JSON.stringify(x, null, 2));
@@ -50,7 +53,23 @@ const commands = {
     const problems = checkThread(posts, threadConfig());
     return { ok: problems.length === 0, problems, bytes: posts.map(T.postLength), figures: figures(posts) };
   },
-  "publish-thread": () => T.publishThread(readThread(a), { replyControl: "everyone" }),
+  // Scheduled bot: --mark adds the invisible bot marker (+ --provocative); single post is detected.
+  // Posts made by hand for Arman: no --mark, so they never count toward the bot's slots.
+  "publish-thread": () => {
+    const posts = readThread(a);
+    const flags = process.argv.slice(4);
+    const mark = flags.includes("--mark") ? markFor({ provocative: flags.includes("--provocative"), single: posts.length === 1 }) : "";
+    return T.publishThread(posts, { replyControl: "everyone", mark });
+  },
+  // Exact Malaysia time. Every Bot Log timestamp uses .stamp.
+  now: () => ({ ...myt(), utc: new Date().toISOString() }),
+  // Should this thread run post now? Decided from Threads itself, not from the sheet.
+  "slot-check": async () => {
+    const cfg = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8"));
+    const r = await T.myPosts({ limit: 50 });
+    const roots = (r.data || []).filter((p) => !p.is_reply);
+    return decide({ posts: roots, thread: cfg.thread, legacyIds: cfg.thread.legacyBotPostIds || [] });
+  },
   "my-posts": () => T.myPosts({ limit: Number(a) || 25 }),
   "my-replies": () => T.myReplies({ limit: Number(a) || 50 }),
   conversation: () => T.conversation(a),

@@ -1,0 +1,72 @@
+// Posting-slot decisions for the thread job, made in code from Threads itself
+// (not from the Topic Ledger or Bot Log). Pure functions, no network.
+//
+// Every thread the scheduled bot publishes gets an invisible marker at the end of
+// its first post, so we can tell the bot's posts from Arman's own posts:
+//   U+2063 (invisible separator)            = bot thread
+//   + U+2064 (invisible plus)               = provocative hook
+//   + U+2062 (invisible times)              = single post
+// Readers see nothing; the API returns the characters in the post text.
+
+export const MARK = "⁣";
+const PROV = "⁤";
+const SINGLE = "⁢";
+
+export const markFor = ({ provocative = false, single = false } = {}) =>
+  MARK + (provocative ? PROV : "") + (single ? SINGLE : "");
+
+export function readMark(text = "") {
+  const i = text.lastIndexOf(MARK);
+  if (i < 0) return null;
+  const tail = text.slice(i + 1);
+  return { provocative: tail.includes(PROV), single: tail.includes(SINGLE) };
+}
+
+const MYT_MS = 8 * 3600e3;
+export function myt(date = new Date()) {
+  const d = new Date(date.getTime() + MYT_MS).toISOString();
+  return { date: d.slice(0, 10), time: d.slice(11, 16), stamp: `${d.slice(0, 10)} ${d.slice(11, 16)} MYT` };
+}
+const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+
+/**
+ * Decide whether this run posts.
+ * posts: root posts of @duit.jebro [{id, text, timestamp}] (newest first or any order)
+ * legacyIds: ids of bot posts published before markers existed (counted as bot, normal, multi)
+ */
+export function decide({ posts, now = new Date(), thread = {}, legacyIds = [] }) {
+  const {
+    postingSlots = ["08:00", "12:30", "20:30"], threadsPerDay = 3, minMinutesBetweenThreads = 120,
+    provocativeWindows = [], singlePostEvery = 2,
+  } = thread;
+  const today = myt(now);
+  const nowMin = minutes(today.time);
+  const mine = posts
+    .filter((p) => p.timestamp && myt(new Date(p.timestamp)).date === today.date)
+    .map((p) => ({ ...p, mark: legacyIds.includes(p.id) ? { provocative: false, single: false } : readMark(p.text) }))
+    .filter((p) => p.mark)
+    .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+  const count = mine.length;
+  const last = mine[count - 1];
+  const sinceLast = last ? Math.round((now.getTime() - Date.parse(last.timestamp)) / 60000) : null;
+  const due = postingSlots.filter((s) => minutes(s) <= nowMin).length;
+  const base = { now: today.stamp, postedToday: count, slotsDue: due, minutesSinceLast: sinceLast,
+    todaysBotPosts: mine.map((p) => ({ time: myt(new Date(p.timestamp)).time, ...p.mark })) };
+
+  if (count >= threadsPerDay) return { ...base, post: false, reason: `${count} posted today (max ${threadsPerDay})` };
+  if (count >= due) {
+    const next = postingSlots[count];
+    return { ...base, post: false, reason: next ? `next slot ${next} MYT` : "no slot left today" };
+  }
+  if (sinceLast !== null && sinceLast < minMinutesBetweenThreads) {
+    return { ...base, post: false, reason: `last bot thread ${sinceLast} min ago (min ${minMinutesBetweenThreads})` };
+  }
+  const slot = postingSlots[count];
+  return {
+    ...base, post: true, slot,
+    provocative: provocativeWindows.includes(slot),
+    viral: postingSlots.length >= 2 && slot === postingSlots[1],
+    single: singlePostEvery > 1 && count % singlePostEvery === 1,
+    late: nowMin - minutes(slot) > 45,
+  };
+}
