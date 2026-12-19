@@ -37,7 +37,7 @@ const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5
 export function decide({ posts, now = new Date(), thread = {}, legacyIds = [] }) {
   const {
     postingSlots = ["08:00", "12:30", "20:30"], threadsPerDay = 3, minMinutesBetweenThreads = 120,
-    provocativeWindows = [], singlePostEvery = 2,
+    provocativeWindows = [], singlePostEvery = 2, viralSlot,
   } = thread;
   const today = myt(now);
   const nowMin = minutes(today.time);
@@ -65,7 +65,7 @@ export function decide({ posts, now = new Date(), thread = {}, legacyIds = [] })
   return {
     ...base, post: true, slot,
     provocative: provocativeWindows.includes(slot),
-    viral: postingSlots.length >= 2 && slot === postingSlots[1],
+    viral: slot === (viralSlot ?? (postingSlots.length >= 2 ? postingSlots[1] : null)),
     single: singlePostEvery > 1 && count % singlePostEvery === 1,
     late: nowMin - minutes(slot) > 45,
   };

@@ -1,4 +1,5 @@
 // Runs against a fake Threads server; never touches the real account.
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
@@ -140,6 +141,25 @@ test("decide follows the slots from Threads posts", () => {
   // legacy (unmarked) bot post counted by id
   d = S.decide({ posts: [{ id: "L1", timestamp: at("2026-12-16 08:16").toISOString(), text: "old" }], now: at("2026-12-16 09:00"), thread, legacyIds: ["L1"] });
   assert.equal(d.post, false); assert.equal(d.postedToday, 1);
+});
+
+test("slot-check: 30 a day from config uses the fixed viral slot", async () => {
+  const S = await import("../src/slots.mjs");
+  const { thread } = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8"));
+  const at = (myt) => new Date(Date.parse(myt.replace(" ", "T") + ":00+08:00"));
+  const bots = (times) => times.map((t, i) => ({ id: t, timestamp: at("2026-12-20 " + t).toISOString(), text: "x" + S.markFor({ single: i % 2 === 1 }) }));
+  const done = [];
+  for (let h = 7; h < 12; h++) for (const m of ["05", "35"]) done.push(`${String(h).padStart(2, "0")}:${m}`);
+  done.push("12:05");
+  // 12:33: 11 done (07:00-12:00), slot 12:30 is viral
+  let d = S.decide({ posts: bots(done), now: at("2026-12-20 12:33"), thread });
+  assert.equal(d.post, true); assert.equal(d.slot, "12:30"); assert.equal(d.viral, true);
+  // 07:03: first slot, not viral, not provocative
+  d = S.decide({ posts: [], now: at("2026-12-20 07:03"), thread });
+  assert.equal(d.post, true); assert.equal(d.slot, "07:00"); assert.equal(d.viral, false); assert.equal(d.provocative, false);
+  // 07:20: a thread 15 min ago blocks (min 20)
+  d = S.decide({ posts: bots(["07:05"]), now: at("2026-12-20 07:20"), thread });
+  assert.equal(d.post, false);
 });
 
 test.after(() => server.close());

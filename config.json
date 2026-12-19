@@ -4,15 +4,18 @@
   "thread": {
     "minPostsPerThread": 4,
     "maxPostsPerThread": 5,
-    "threadsPerDay": 3,
-    "maxPostsPerDay": 15,
-    "minMinutesBetweenThreads": 120,
+    "threadsPerDay": 30,
+    "maxPostsPerDay": 150,
+    "minMinutesBetweenThreads": 20,
     "maxReviews": 2,
     "maxFigures": 2,
     "maxEmojisPerPost": 3,
-    "provocativeHooksPerDay": 2,
+    "provocativeHooksPerDay": 5,
     "provocativeWindows": [
       "08:00",
+      "11:00",
+      "14:00",
+      "17:30",
       "20:30"
     ],
     "ctaLink": "duitjebro.netlify.app/?src=threads",
@@ -26,9 +29,36 @@
       "DUIT": "money, debt, saving, scams, retirement"
     },
     "postingSlots": [
+      "07:00",
+      "07:30",
       "08:00",
+      "08:30",
+      "09:00",
+      "09:30",
+      "10:00",
+      "10:30",
+      "11:00",
+      "11:30",
+      "12:00",
       "12:30",
-      "20:30"
+      "13:00",
+      "13:30",
+      "14:00",
+      "14:30",
+      "15:00",
+      "15:30",
+      "16:00",
+      "16:30",
+      "17:00",
+      "17:30",
+      "18:00",
+      "18:30",
+      "19:00",
+      "19:30",
+      "20:00",
+      "20:30",
+      "21:00",
+      "21:30"
     ],
     "formats": [
       "Story",
@@ -41,7 +71,8 @@
     ],
     "legacyBotPostIds": [
       "18103427195396637"
-    ]
+    ],
+    "viralSlot": "12:30"
   },
   "sheet": {
     "id": "1v9ob-KNOLyxx7xV8NYyVqPgVlXBXSyhkGKnL4WlWkCs",
