@@ -154,12 +154,51 @@ test("slot-check: 30 a day from config uses the fixed viral slot", async () => {
   // 12:33: 11 done (07:00-12:00), slot 12:30 is viral
   let d = S.decide({ posts: bots(done), now: at("2026-12-20 12:33"), thread });
   assert.equal(d.post, true); assert.equal(d.slot, "12:30"); assert.equal(d.viral, true);
-  // 07:03: first slot, not viral, not provocative
+  assert.equal(d.style, "story");
+  // 07:03: first slot is casual, not viral, not provocative
   d = S.decide({ posts: [], now: at("2026-12-20 07:03"), thread });
-  assert.equal(d.post, true); assert.equal(d.slot, "07:00"); assert.equal(d.viral, false); assert.equal(d.provocative, false);
+  assert.equal(d.post, true); assert.equal(d.slot, "07:00"); assert.equal(d.style, "casual"); assert.equal(d.single, true);
+  assert.equal(d.viral, false); assert.equal(d.provocative, false);
+  // 08:05: story slot with a provocative hook
+  d = S.decide({ posts: bots(["07:05", "07:35"]), now: at("2026-12-20 08:05"), thread });
+  assert.equal(d.slot, "08:00"); assert.equal(d.style, "story"); assert.equal(d.provocative, true); assert.equal(d.single, false);
+  // 30 slots: 21 casual, 9 story
+  const story = thread.postingSlots.filter((s) => thread.storySlots.includes(s)).length;
+  assert.equal(thread.postingSlots.length - story, 21); assert.equal(story, 9);
   // 07:20: a thread 15 min ago blocks (min 20)
   d = S.decide({ posts: bots(["07:05"]), now: at("2026-12-20 07:20"), thread });
   assert.equal(d.post, false);
+});
+
+test("casual posts: one short post ending in a question, no CTA or sign-off", () => {
+  const cfg = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8")).thread;
+  const ok = "Gaji masuk 25hb, 28hb dah tinggal RM80. Takpe, Pay Later kan ada 🤡\nMacam mana korang survive eh?";
+  assert.deepEqual(checkThread([ok], cfg, { style: "casual" }), []);
+  const ex = readFileSync(new URL("../knowledge/casual-examples.md", import.meta.url), "utf8")
+    .split("\n").filter((l) => /^\d+\. \*[^*]+\*: /.test(l)).map((l) => l.replace(/^\d+\. \*[^*]+\*: /, "").replace(/ \/ /g, "\n"));
+  assert.equal(ex.length, 10);
+  for (const t of ex) assert.deepEqual(checkThread([t], cfg, { style: "casual" }), [], t);
+  assert.match(checkThread([ok + "\nDuit Je Bro"], cfg, { style: "casual" }).join(), /no sign-off|question/);
+  assert.match(checkThread([ok.replace(" eh?", ".")], cfg, { style: "casual" }).join(), /question/);
+  assert.match(checkThread([ok + " Comment DUIT kat bawah?"], cfg, { style: "casual" }).join(), /keyword/);
+  assert.match(checkThread([ok, ok], cfg, { style: "casual" }).join(), /ONE post/);
+});
+
+test("story threads end with the dm CTA and sign-off", () => {
+  const cfg = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8")).thread;
+  const story = JSON.parse(readFileSync(new URL("./fixtures/story.json", import.meta.url), "utf8"));
+  assert.deepEqual(checkThread(story, cfg, { style: "story" }), []);
+  const noDm = [...story.slice(0, 4), story[4].replace("Nak hibah dm je klik link kat bio.", "")];
+  assert.match(checkThread(noDm, cfg, { style: "story" }).join(), /dm line/);
+  assert.match(checkThread([story[0]], cfg, { style: "story" }).join(), /story thread has/);
+});
+
+test("topic tag goes on the root post only", async () => {
+  calls.length = 0;
+  await T.publishThread(["root", "two"], { topicTag: "Takaful" });
+  const creates = calls.filter((c) => c.path.endsWith("/me/threads"));
+  assert.equal(creates[0].params.topic_tag, "Takaful");
+  assert.equal(creates[1].params.topic_tag, undefined);
 });
 
 test.after(() => server.close());

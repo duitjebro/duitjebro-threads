@@ -82,16 +82,17 @@ async function createAndPublish(params) {
   return published.id;
 }
 
-export async function publishPost(text, { replyToId, replyControl } = {}) {
+export async function publishPost(text, { replyToId, replyControl, topicTag } = {}) {
   const problems = checkPosts([text]);
   if (problems.length) throw new Error(problems.join("; "));
-  const id = await createAndPublish({ text, reply_to_id: replyToId, reply_control: replyControl });
+  // topic_tag: one Threads topic per post (e.g. "Takaful"), shown as "username > Takaful".
+  const id = await createAndPublish({ text, reply_to_id: replyToId, reply_control: replyControl, topic_tag: topicTag });
   const info = await call("GET", id, { fields: "id,permalink,timestamp" });
   return info;
 }
 
 // A thread = root post plus a chain where each post replies to the previous one.
-export async function publishThread(posts, { replyControl, mark = "" } = {}) {
+export async function publishThread(posts, { replyControl, mark = "", topicTag } = {}) {
   // The bot's invisible marker goes at the end of the first post (see src/slots.mjs).
   if (mark) posts = [posts[0] + mark, ...posts.slice(1)];
   const problems = checkPosts(posts);
@@ -100,7 +101,7 @@ export async function publishThread(posts, { replyControl, mark = "" } = {}) {
   let parent;
   for (const [i, text] of posts.entries()) {
     try {
-      const info = await publishPost(text, { replyToId: parent, replyControl: i === 0 ? replyControl : undefined });
+      const info = await publishPost(text, { replyToId: parent, replyControl: i === 0 ? replyControl : undefined, topicTag: i === 0 ? topicTag : undefined });
       published.push(info);
       parent = info.id;
     } catch (err) {

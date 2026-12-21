@@ -37,7 +37,7 @@ const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5
 export function decide({ posts, now = new Date(), thread = {}, legacyIds = [] }) {
   const {
     postingSlots = ["08:00", "12:30", "20:30"], threadsPerDay = 3, minMinutesBetweenThreads = 120,
-    provocativeWindows = [], singlePostEvery = 2, viralSlot,
+    provocativeWindows = [], singlePostEvery = 2, viralSlot, storySlots,
   } = thread;
   const today = myt(now);
   const nowMin = minutes(today.time);
@@ -62,6 +62,17 @@ export function decide({ posts, now = new Date(), thread = {}, legacyIds = [] })
     return { ...base, post: false, reason: `last bot thread ${sinceLast} min ago (min ${minMinutesBetweenThreads})` };
   }
   const slot = postingSlots[count];
+  // Story vs casual (Arman, 21 Dec): slots in storySlots get a 4-5 post story thread, all others one casual post.
+  if (Array.isArray(storySlots)) {
+    const style = storySlots.includes(slot) ? "story" : "casual";
+    return {
+      ...base, post: true, slot, style,
+      provocative: style === "story" && provocativeWindows.includes(slot),
+      viral: style === "story" && slot === viralSlot,
+      single: style === "casual",
+      late: nowMin - minutes(slot) > 45,
+    };
+  }
   return {
     ...base, post: true, slot,
     provocative: provocativeWindows.includes(slot),

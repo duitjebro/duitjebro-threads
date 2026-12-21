@@ -15,13 +15,13 @@
       "08:00",
       "11:00",
       "14:00",
-      "17:30",
-      "20:30"
+      "17:00",
+      "20:00"
     ],
     "ctaLink": "duitjebro.netlify.app/?src=threads",
     "signOff": "Duit Je Bro",
-    "singlePostEvery": 2,
-    "ctaMode": "keyword",
+    "singlePostEvery": 0,
+    "ctaMode": "dm",
     "ctaKeywords": {
       "MEDICAL": "medical card, hospital bills",
       "HIBAH": "hibah, faraid, family, home loan cover",
@@ -72,7 +72,33 @@
     "legacyBotPostIds": [
       "18103427195396637"
     ],
-    "viralSlot": "12:30"
+    "viralSlot": "12:30",
+    "storySlots": [
+      "08:00",
+      "09:30",
+      "11:00",
+      "12:30",
+      "14:00",
+      "15:30",
+      "17:00",
+      "18:30",
+      "20:00"
+    ],
+    "dmLine": "Kalau nak tips2 duit boleh follow saya. Nak {product} dm je klik link kat bio.",
+    "casual": {
+      "maxBytes": 350,
+      "maxEmojis": 2,
+      "examples": "knowledge/casual-examples.md",
+      "topicTags": {
+        "Takaful": "MEDICAL",
+        "Hibah": "HIBAH",
+        "Sakit kritikal": "KRITIKAL",
+        "Duit": "DUIT",
+        "KWSP": "DUIT",
+        "Scam": "DUIT"
+      },
+      "keywordReply": "Kalau nak {what}, comment {KEYWORD}, nanti sy reply."
+    }
   },
   "sheet": {
     "id": "1v9ob-KNOLyxx7xV8NYyVqPgVlXBXSyhkGKnL4WlWkCs",

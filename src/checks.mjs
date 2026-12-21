@@ -70,7 +70,61 @@ export function emojiCount(text) {
   return n;
 }
 
-export function checkThread(posts, thread = {}) {
+// Per-post word and format rules shared by story threads and casual posts.
+function postProblems(t, i, say, { maxBytes = MAX_BYTES, maxEmojis = 3, ctaLink } = {}) {
+  if (!t || !t.trim()) return say(i, "is empty");
+  if (postLength(t) > maxBytes) say(i, `is ${postLength(t)} bytes (max ${maxBytes})`);
+  for (const [re, why] of BANNED) if (re.test(t)) say(i, `"${t.match(re)[0]}" - ${why}`);
+  for (const re of BRANDS) if (re.test(t)) say(i, `"${t.match(re)[0]}" - threads never name an operator, brand or plan`);
+  for (const [re, plain] of JARGON) if (re.test(t)) say(i, `jargon "${t.match(re)[0]}" - say: ${plain}`);
+  const lines = t.split("\n");
+  for (const line of lines) if (LABEL.test(line)) say(i, `section label "${line.trim().slice(0, 30)}" - no labels, one flowing story`);
+  const first = lines.find((l) => l.trim()) || "";
+  if (/^\s*nanti\b/i.test(first) && !/\bkalau\b/i.test(first)) say(i, 'opener "Nanti ..." needs "kalau" (never a worst case as certain)');
+  const emojis = emojiCount(t);
+  if (emojis > maxEmojis) say(i, `has ${emojis} emojis (max ${maxEmojis}, 👉🏻 counts)`);
+  if (ctaLink) for (const m of t.match(/duitjebro\.netlify\.app\S*/gi) || []) {
+    if (m !== ctaLink) say(i, `link "${m}" must be exactly ${ctaLink}`);
+  }
+}
+
+// One voice per thread (Arman, 17 Nov 2026): saya + you/korang, or aku + kau/korang. Never mixed.
+function voiceProblem(posts) {
+  const all = posts.join("\n");
+  const akuKau = all.match(/\b(aku|kau)\b/i);
+  const sayaYou = all.match(/\b(saya|sy|you)\b/i);
+  if (akuKau && sayaYou) return `voice: mixes "${akuKau[0]}" with "${sayaYou[0]}" (one voice per thread: saya/sy + you/korang, or aku + kau/korang)`;
+  return null;
+}
+
+// Casual post (Arman, 21 Dec: 21 of 30 a day). One short post that sounds like a real person on
+// Threads, spoken as the agent who knows, ending with a short question to the crowd. No follow line,
+// no keyword line, no link, no sign-off: the keyword invite goes in the bot's own reply under it.
+export function checkCasual(posts, thread = {}) {
+  const { maxFigures = 2, signOff = "Duit Je Bro", casual = {} } = thread;
+  const { maxBytes = 350, maxEmojis = 2 } = casual;
+  const problems = [];
+  const say = (i, msg) => problems.push(`post ${i + 1}: ${msg}`);
+  if (posts.length !== 1) problems.push(`a casual post is ONE post (got ${posts.length})`);
+  posts.forEach((t, i) => postProblems(t, i, say, { maxBytes, maxEmojis }));
+  const v = voiceProblem(posts); if (v) problems.push(v);
+  const figs = figures(posts);
+  if (figs.length > maxFigures) problems.push(`post has ${figs.length} money/percent figures (${figs.join(", ")}); max ${maxFigures}`);
+  const t = posts[0] || "";
+  const lines = t.split("\n").map((l) => l.trim()).filter(Boolean);
+  const last = lines[lines.length - 1] || "";
+  if (!/\?\s*(\p{Extended_Pictographic}\uFE0F?\s*)*$/u.test(last)) problems.push("casual post ends with a short question to the crowd (e.g. \"Macam mana korang survive eh?\")");
+  if (lines.some((l) => l === signOff)) problems.push(`casual post has no sign-off ("${signOff}" is for story threads)`);
+  if (/\bfollow\s+(saya|sy|aku)\b/i.test(t)) problems.push("casual post has no follow line");
+  const words = Object.keys(thread.ctaKeywords || { MEDICAL: 1, HIBAH: 1, KRITIKAL: 1, DUIT: 1 });
+  if (new RegExp(`\\bcomment\\s+["“']?(${words.join("|")})\\b`, "i").test(t)) problems.push("casual post has no keyword line: it goes in the bot's own reply under the post");
+  if (/duitjebro\.netlify\.app|https?:\/\//i.test(t)) problems.push("casual post has no link");
+  if (/\bdm\b/i.test(t)) problems.push('casual post has no "dm" line');
+  return problems;
+}
+
+export function checkThread(posts, thread = {}, { style } = {}) {
+  if (style === "casual") return checkCasual(posts, thread);
   const {
     minPostsPerThread = 4, maxPostsPerThread = 5, maxFigures = 2, maxEmojisPerPost = 3,
     ctaLink = "duitjebro.netlify.app/?src=threads", signOff = "Duit Je Bro",
@@ -79,35 +133,14 @@ export function checkThread(posts, thread = {}) {
   const problems = [];
   const say = (i, msg) => problems.push(`post ${i + 1}: ${msg}`);
 
-  // A single post is allowed (Arman, 7 Dec: every other thread is one post); otherwise min-max posts.
+  // Story threads are 4-5 posts. A single post is allowed only outside the casual split (old setting).
   if (posts.length !== 1 && (posts.length < minPostsPerThread || posts.length > maxPostsPerThread)) {
     problems.push(`thread has ${posts.length} posts (needs 1, or ${minPostsPerThread}-${maxPostsPerThread})`);
   }
+  if (style === "story" && posts.length === 1) problems.push(`a story thread has ${minPostsPerThread}-${maxPostsPerThread} posts`);
 
-  posts.forEach((t, i) => {
-    if (!t || !t.trim()) return say(i, "is empty");
-    if (postLength(t) > MAX_BYTES) say(i, `is ${postLength(t)} bytes (max ${MAX_BYTES})`);
-    for (const [re, why] of BANNED) if (re.test(t)) say(i, `"${t.match(re)[0]}" - ${why}`);
-    for (const re of BRANDS) if (re.test(t)) say(i, `"${t.match(re)[0]}" - threads never name an operator, brand or plan`);
-    for (const [re, plain] of JARGON) if (re.test(t)) say(i, `jargon "${t.match(re)[0]}" - say: ${plain}`);
-    const lines = t.split("\n");
-    for (const line of lines) if (LABEL.test(line)) say(i, `section label "${line.trim().slice(0, 30)}" - no labels, one flowing story`);
-    const first = lines.find((l) => l.trim()) || "";
-    if (/^\s*nanti\b/i.test(first) && !/\bkalau\b/i.test(first)) say(i, 'opener "Nanti ..." needs "kalau" (never a worst case as certain)');
-    const emojis = emojiCount(t);
-    if (emojis > maxEmojisPerPost) say(i, `has ${emojis} emojis (max ${maxEmojisPerPost}, 👉🏻 counts)`);
-    for (const m of t.match(/duitjebro\.netlify\.app\S*/gi) || []) {
-      if (m !== ctaLink) say(i, `link "${m}" must be exactly ${ctaLink}`);
-    }
-  });
-
-  // One voice per thread (Arman, 17 Nov 2026): saya + you/korang, or aku + kau/korang. Never mixed.
-  const all = posts.join("\n");
-  const akuKau = all.match(/\b(aku|kau)\b/i);
-  const sayaYou = all.match(/\b(saya|you)\b/i);
-  if (akuKau && sayaYou) {
-    problems.push(`voice: mixes "${akuKau[0]}" with "${sayaYou[0]}" (one voice per thread: saya + you/korang, or aku + kau/korang)`);
-  }
+  posts.forEach((t, i) => postProblems(t, i, say, { maxEmojis: maxEmojisPerPost, ctaLink }));
+  const v = voiceProblem(posts); if (v) problems.push(v);
 
   const figs = figures(posts);
   if (figs.length > maxFigures) {
@@ -116,7 +149,12 @@ export function checkThread(posts, thread = {}) {
 
   const last = posts[posts.length - 1] || "";
   const lastLines = last.split("\n").map((l) => l.trim()).filter(Boolean);
-  if (ctaMode === "keyword") {
+  if (ctaMode === "dm") {
+    // DM CTA (Arman, 21 Dec): "Kalau nak tips2 duit boleh follow saya. Nak <product> dm je klik link kat bio."
+    if (!/\bfollow\s+(saya|sy|aku)\b/i.test(last)) problems.push('last post needs the follow line ("Kalau nak tips2 duit boleh follow saya.")');
+    if (!(/\bdm\b/i.test(last) && /\bbio\b/i.test(last))) problems.push('last post needs the dm line ("Nak hibah dm je klik link kat bio.")');
+    if (/duitjebro\.netlify\.app|https?:\/\//i.test(posts.join("\n"))) problems.push("dm CTA: no link in the thread (the link is in the bio)");
+  } else if (ctaMode === "keyword") {
     // Keyword CTA (Arman, 7 Dec): "Comment MEDICAL ..." in the last post, no link anywhere in the thread.
     const words = Object.keys(ctaKeywords);
     const kw = new RegExp(`\\bcomment\\s+["“']?(${words.join("|")})\\b`, "i");

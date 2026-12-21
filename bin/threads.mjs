@@ -2,8 +2,8 @@
 // CLI used by the cloud scheduled tasks. Every command prints JSON.
 //   node bin/threads.mjs whoami
 //   node bin/threads.mjs diag                         (connection check, prints no secrets)
-//   node bin/threads.mjs check-thread thread.json      (no posting; length, banned words, jargon, figures, emojis, CTA)
-//   node bin/threads.mjs publish-thread thread.json [--mark [--provocative]]   ({"posts":["...", "..."]})
+//   node bin/threads.mjs check-thread thread.json [--casual|--story]  (no posting; length, banned words, jargon, figures, emojis, CTA)
+//   node bin/threads.mjs publish-thread thread.json [--mark [--provocative]] [--topic "Takaful"]   ({"posts":["...", "..."]})
 //   node bin/threads.mjs slot-check                    (does this run post now? which slot? from Threads itself)
 //   node bin/threads.mjs now                           (exact Malaysia time for Bot Log timestamps)
 //   node bin/threads.mjs my-posts [limit]
@@ -50,7 +50,9 @@ const commands = {
   // No posting. Mechanical rules only (see src/checks.mjs); run it before every review.
   "check-thread": () => {
     const posts = readThread(a);
-    const problems = checkThread(posts, threadConfig());
+    const flags = process.argv.slice(4);
+    const style = flags.includes("--casual") ? "casual" : flags.includes("--story") ? "story" : undefined;
+    const problems = checkThread(posts, threadConfig(), { style });
     return { ok: problems.length === 0, problems, bytes: posts.map(T.postLength), figures: figures(posts) };
   },
   // Scheduled bot: --mark adds the invisible bot marker (+ --provocative); single post is detected.
@@ -59,7 +61,10 @@ const commands = {
     const posts = readThread(a);
     const flags = process.argv.slice(4);
     const mark = flags.includes("--mark") ? markFor({ provocative: flags.includes("--provocative"), single: posts.length === 1 }) : "";
-    return T.publishThread(posts, { replyControl: "everyone", mark });
+    const t = flags.indexOf("--topic");
+    const topicTag = t >= 0 ? flags[t + 1] : undefined;
+    if (t >= 0 && (!topicTag || /[.&]/.test(topicTag) || topicTag.length > 50)) throw new Error('--topic needs a tag of 1-50 characters with no "." or "&"');
+    return T.publishThread(posts, { replyControl: "everyone", mark, topicTag });
   },
   // Exact Malaysia time. Every Bot Log timestamp uses .stamp.
   now: () => ({ ...myt(), utc: new Date().toISOString() }),
