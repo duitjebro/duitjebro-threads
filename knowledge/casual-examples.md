@@ -40,6 +40,21 @@ Examples:
 
 ("/" marks a line break.)
 
+## Funny casual post (11 of the 21, Arman 22 Dec 2026)
+
+When `slot-check` says `"funny": true`. The reader laughs, thinks "eh, ni aku la", and tags a friend. Typing style as above, but max 250 bytes and **just a money joke**: no lesson, no advice, no scolding, no takaful or product word.
+
+- **Three kinds, rotated:** laugh at ourselves; mini dialogue (2-4 very short lines: sy vs app bank, kawan vs sy, officemate); exaggerated.
+- **Situations:** gaji and hujung bulan; shopping, sale, parcel, Pay Later, kopi, food delivery; boss, office, lunch with friends, friends who borrow money. Not spouse, kids or parents.
+- **Jokes as "sy" are fine** when small, harmless and everyday. Never a client, claim, illness, death or big life event. "Kawan:" or "Officemate:" in a dialogue is fine, never a real or named person.
+- **Craft:** short setup, punchline last or right before the question. Specific beats general: a real time, a small price, a real object. Never explain the joke. Write 5, keep the one a tired office worker would laugh at.
+- **Ending:** a short question that belongs to the joke, never tacked on. With `"punchline": true` it may end on the joke.
+- Never joke about poor people, a race or religion, someone's body, or a job.
+
+F1. 25hb gaji masuk, sy jalan pon dada ke depan. / 27hb dah tanya kedai, telur boleh beli sebiji tak 😭 / Kaya korang tahan berapa jam?
+F2. Kawan: Pinjam RM50, esok bayar. / Sy: Esok yg mana satu? / Kawan: Haa, tu kena bincang 😅 / "Esok" kawan korang dah sampai ke belum?
+F3. Masuk je 1hb, semua Pay Later sy datang serentak. / Rapat betul diorang nie, sorang pon tak ponteng reunion 🤡
+
 ## Story thread (9 of 30 a day)
 
 Tight since 22 Dec (Arman): 4 posts by default (5 only when the CTA needs its own post), the 7 steps, scolding voice, ending with the dm CTA (`thread.dmLine`, product = the topic) and `Duit Je Bro`.

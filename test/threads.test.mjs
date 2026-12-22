@@ -184,6 +184,29 @@ test("casual posts: one short post ending in a question, no CTA or sign-off", ()
   assert.match(checkThread([ok, ok], cfg, { style: "casual" }).join(), /ONE post/);
 });
 
+test("funny casual posts: 11 of 21, product-free, may end on the joke only in a punchline slot", async () => {
+  const S = await import("../src/slots.mjs");
+  const cfg = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8")).thread;
+  const casual = cfg.postingSlots.filter((s) => !cfg.storySlots.includes(s));
+  assert.equal(cfg.funnySlots.length, 11); assert.ok(cfg.funnySlots.every((s) => casual.includes(s)));
+  assert.equal(cfg.punchlineSlots.length, 4); assert.ok(cfg.punchlineSlots.every((s) => cfg.funnySlots.includes(s)));
+  const at = (t) => new Date(Date.parse(`2026-12-23T${t}:00+08:00`));
+  const seen = cfg.postingSlots.map((slot, n) => {
+    const posts = cfg.postingSlots.slice(0, n).map((t) => ({ id: t, timestamp: at(t).toISOString(), text: "x" + S.markFor({}) }));
+    return S.decide({ posts, now: at(slot), thread: cfg });
+  });
+  assert.deepEqual(seen.filter((d) => d.funny).map((d) => d.slot), cfg.funnySlots);
+  assert.deepEqual(seen.filter((d) => d.punchline).map((d) => d.slot), cfg.punchlineSlots);
+  const chk = (t, o) => checkThread([t], cfg, { style: "casual", funny: true, ...o }).join(" | ");
+  const ex = readFileSync(new URL("../knowledge/casual-examples.md", import.meta.url), "utf8")
+    .split("\n").filter((l) => /^F\d+\. /.test(l)).map((l) => l.replace(/^F\d+\. /, "").replace(/ \/ /g, "\n"));
+  assert.equal(ex.length, 3);
+  assert.equal(chk(ex[0]), ""); assert.equal(chk(ex[1]), ""); assert.equal(chk(ex[2], { punchline: true }), "");
+  assert.match(chk(ex[2]), /question/);
+  assert.match(chk("Medical card pon sy bayar guna Pay Later 🤡 Korang?"), /no takaful/);
+  assert.equal(chk("Rider berhenti rehat pon sy tahu 😅 Korang refresh berapa kali?"), "");
+});
+
 test("story threads end with the dm CTA and sign-off", () => {
   const cfg = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8")).thread;
   const stories = JSON.parse(readFileSync(new URL("./fixtures/stories.json", import.meta.url), "utf8"));

@@ -114,7 +114,29 @@
       "hebat sangat la tu",
       "bijak sangat la tu",
       "memang best..... tapi"
-    ]
+    ],
+    "funnySlots": [
+      "07:00",
+      "08:30",
+      "10:00",
+      "11:30",
+      "13:00",
+      "14:30",
+      "16:00",
+      "17:30",
+      "19:00",
+      "20:30",
+      "21:30"
+    ],
+    "punchlineSlots": [
+      "08:30",
+      "13:00",
+      "17:30",
+      "21:30"
+    ],
+    "funny": {
+      "maxBytes": 250
+    }
   },
   "sheet": {
     "id": "1v9ob-KNOLyxx7xV8NYyVqPgVlXBXSyhkGKnL4WlWkCs",

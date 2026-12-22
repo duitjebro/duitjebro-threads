@@ -71,12 +71,12 @@ export function emojiCount(text) {
 }
 
 // Per-post word and format rules shared by story threads and casual posts.
-function postProblems(t, i, say, { maxBytes = MAX_BYTES, maxEmojis = 3, ctaLink } = {}) {
+function postProblems(t, i, say, { maxBytes = MAX_BYTES, maxEmojis = 3, ctaLink, allowRider = false } = {}) {
   if (!t || !t.trim()) return say(i, "is empty");
   if (postLength(t) > maxBytes) say(i, `is ${postLength(t)} bytes (max ${maxBytes})`);
   for (const [re, why] of BANNED) if (re.test(t)) say(i, `"${t.match(re)[0]}" - ${why}`);
   for (const re of BRANDS) if (re.test(t)) say(i, `"${t.match(re)[0]}" - threads never name an operator, brand or plan`);
-  for (const [re, plain] of JARGON) if (re.test(t)) say(i, `jargon "${t.match(re)[0]}" - say: ${plain}`);
+  for (const [re, plain] of JARGON) if (re.test(t) && !(allowRider && /rider/.test(re.source))) say(i, `jargon "${t.match(re)[0]}" - say: ${plain}`);
   const lines = t.split("\n");
   for (const line of lines) if (LABEL.test(line)) say(i, `section label "${line.trim().slice(0, 30)}" - no labels, one flowing story`);
   const first = lines.find((l) => l.trim()) || "";
@@ -108,13 +108,16 @@ function voiceProblem(posts) {
 // Casual post (Arman, 21 Dec: 21 of 30 a day). One short post that sounds like a real person on
 // Threads, spoken as the agent who knows, ending with a short question to the crowd. No follow line,
 // no keyword line, no link, no sign-off: the keyword invite goes in the bot's own reply under it.
-export function checkCasual(posts, thread = {}) {
+// Funny casual posts (Arman, 22 Dec: 11 of the 21): shorter, no product word, "rider" is the delivery guy,
+// and in a punchline slot the post may end on the joke instead of a question.
+export function checkCasual(posts, thread = {}, { funny = false, punchline = false } = {}) {
   const { maxFigures = 2, signOff = "Duit Je Bro", casual = {} } = thread;
-  const { maxBytes = 350, maxEmojis = 2 } = casual;
+  const { maxEmojis = 2 } = casual;
+  const maxBytes = (funny && thread.funny?.maxBytes) || casual.maxBytes || 350;
   const problems = [];
   const say = (i, msg) => problems.push(`post ${i + 1}: ${msg}`);
   if (posts.length !== 1) problems.push(`a casual post is ONE post (got ${posts.length})`);
-  posts.forEach((t, i) => postProblems(t, i, say, { maxBytes, maxEmojis }));
+  posts.forEach((t, i) => postProblems(t, i, say, { maxBytes, maxEmojis, allowRider: funny }));
   wornProblems(posts, thread.wornLines, say);
   const v = voiceProblem(posts); if (v) problems.push(v);
   const figs = figures(posts);
@@ -122,7 +125,8 @@ export function checkCasual(posts, thread = {}) {
   const t = posts[0] || "";
   const lines = t.split("\n").map((l) => l.trim()).filter(Boolean);
   const last = lines[lines.length - 1] || "";
-  if (!/\?\s*(\p{Extended_Pictographic}\uFE0F?\s*)*$/u.test(last)) problems.push("casual post ends with a short question to the crowd (e.g. \"Macam mana korang survive eh?\")");
+  if (funny && /\b(takaful|insurans?|insurance|medical card|hibah|sakit kritikal)\b/i.test(t)) problems.push("funny post is just a money joke: no takaful or product word");
+  if (!(funny && punchline) && !/\?\s*(\p{Extended_Pictographic}\uFE0F?\s*)*$/u.test(last)) problems.push("casual post ends with a short question to the crowd (e.g. \"Macam mana korang survive eh?\")");
   if (lines.some((l) => l === signOff)) problems.push(`casual post has no sign-off ("${signOff}" is for story threads)`);
   if (/\bfollow\s+(saya|sy|aku)\b/i.test(t)) problems.push("casual post has no follow line");
   const words = Object.keys(thread.ctaKeywords || { MEDICAL: 1, HIBAH: 1, KRITIKAL: 1, DUIT: 1 });
@@ -132,8 +136,8 @@ export function checkCasual(posts, thread = {}) {
   return problems;
 }
 
-export function checkThread(posts, thread = {}, { style } = {}) {
-  if (style === "casual") return checkCasual(posts, thread);
+export function checkThread(posts, thread = {}, { style, funny, punchline } = {}) {
+  if (style === "casual") return checkCasual(posts, thread, { funny, punchline });
   const {
     minPostsPerThread = 4, maxPostsPerThread = 5, maxFigures = 2, maxEmojisPerPost = 3,
     ctaLink = "duitjebro.netlify.app/?src=threads", signOff = "Duit Je Bro",

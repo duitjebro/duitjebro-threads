@@ -2,7 +2,7 @@
 // CLI used by the cloud scheduled tasks. Every command prints JSON.
 //   node bin/threads.mjs whoami
 //   node bin/threads.mjs diag                         (connection check, prints no secrets)
-//   node bin/threads.mjs check-thread thread.json [--casual|--story]  (no posting; length, banned words, jargon, figures, emojis, CTA)
+//   node bin/threads.mjs check-thread thread.json [--story | --casual [--funny [--punchline]]]  (no posting; length, banned words, jargon, figures, emojis, CTA)
 //   node bin/threads.mjs publish-thread thread.json [--mark [--provocative]] [--topic "Takaful"]   ({"posts":["...", "..."]})
 //   node bin/threads.mjs slot-check                    (does this run post now? which slot? from Threads itself)
 //   node bin/threads.mjs now                           (exact Malaysia time for Bot Log timestamps)
@@ -52,7 +52,7 @@ const commands = {
     const posts = readThread(a);
     const flags = process.argv.slice(4);
     const style = flags.includes("--casual") ? "casual" : flags.includes("--story") ? "story" : undefined;
-    const problems = checkThread(posts, threadConfig(), { style });
+    const problems = checkThread(posts, threadConfig(), { style, funny: flags.includes("--funny"), punchline: flags.includes("--punchline") });
     return { ok: problems.length === 0, problems, bytes: posts.map(T.postLength), figures: figures(posts) };
   },
   // Scheduled bot: --mark adds the invisible bot marker (+ --provocative); single post is detected.

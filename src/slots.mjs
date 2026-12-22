@@ -37,7 +37,7 @@ const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5
 export function decide({ posts, now = new Date(), thread = {}, legacyIds = [] }) {
   const {
     postingSlots = ["08:00", "12:30", "20:30"], threadsPerDay = 3, minMinutesBetweenThreads = 120,
-    provocativeWindows = [], singlePostEvery = 2, viralSlot, storySlots,
+    provocativeWindows = [], singlePostEvery = 2, viralSlot, storySlots, funnySlots = [], punchlineSlots = [],
   } = thread;
   const today = myt(now);
   const nowMin = minutes(today.time);
@@ -65,8 +65,10 @@ export function decide({ posts, now = new Date(), thread = {}, legacyIds = [] })
   // Story vs casual (Arman, 21 Dec): slots in storySlots get a 4-5 post story thread, all others one casual post.
   if (Array.isArray(storySlots)) {
     const style = storySlots.includes(slot) ? "story" : "casual";
+    // Funny casual posts (Arman, 22 Dec): 11 of the 21; punchline = may end on the joke, no question needed.
+    const funny = style === "casual" && funnySlots.includes(slot);
     return {
-      ...base, post: true, slot, style,
+      ...base, post: true, slot, style, funny, punchline: funny && punchlineSlots.includes(slot),
       provocative: style === "story" && provocativeWindows.includes(slot),
       viral: style === "story" && slot === viralSlot,
       single: style === "casual",
