@@ -50,6 +50,7 @@ When `slot-check` says `"funny": true`. The reader laughs, thinks "eh, ni aku la
 - **Craft:** short setup, punchline last or right before the question. Specific beats general: a real time, a small price, a real object. Never explain the joke. Write 5, keep the one a tired office worker would laugh at.
 - **Ending:** a short question that belongs to the joke, never tacked on. With `"punchline": true` it may end on the joke.
 - Never joke about poor people, a race or religion, someone's body, or a job.
+- **A stranger must get it in one read (22 Dec, a parcel joke nobody understood).** The situation is stated in plain words in the post itself; no niche item or unexplained setup the reader has to decode (e.g. a RM3.50 "sarung remote" reveal means nothing without context). The hook line must be funny or vivid on its own, never a plain status line. Funny or hook scored exactly 7 = do not post; pick another candidate.
 
 F1. 25hb gaji masuk, sy jalan pon dada ke depan. / 27hb dah tanya kedai, telur boleh beli sebiji tak 😭 / Kaya korang tahan berapa jam?
 F2. Kawan: Pinjam RM50, esok bayar. / Sy: Esok yg mana satu? / Kawan: Haa, tu kena bincang 😅 / "Esok" kawan korang dah sampai ke belum?
