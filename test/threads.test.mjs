@@ -176,7 +176,7 @@ test("casual posts: one short post ending in a question, no CTA or sign-off", ()
   assert.deepEqual(checkThread([ok], cfg, { style: "casual" }), []);
   const ex = readFileSync(new URL("../knowledge/casual-examples.md", import.meta.url), "utf8")
     .split("\n").filter((l) => /^\d+\. \*[^*]+\*: /.test(l)).map((l) => l.replace(/^\d+\. \*[^*]+\*: /, "").replace(/ \/ /g, "\n"));
-  assert.equal(ex.length, 10);
+  assert.equal(ex.length, 14);
   for (const t of ex) assert.deepEqual(checkThread([t], cfg, { style: "casual" }), [], t);
   assert.match(checkThread([ok + "\nDuit Je Bro"], cfg, { style: "casual" }).join(), /no sign-off|question/);
   assert.match(checkThread([ok.replace(" eh?", ".")], cfg, { style: "casual" }).join(), /question/);
@@ -186,11 +186,23 @@ test("casual posts: one short post ending in a question, no CTA or sign-off", ()
 
 test("story threads end with the dm CTA and sign-off", () => {
   const cfg = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8")).thread;
-  const story = JSON.parse(readFileSync(new URL("./fixtures/story.json", import.meta.url), "utf8"));
-  assert.deepEqual(checkThread(story, cfg, { style: "story" }), []);
-  const noDm = [...story.slice(0, 4), story[4].replace("Nak hibah dm je klik link kat bio.", "")];
+  const stories = JSON.parse(readFileSync(new URL("./fixtures/stories.json", import.meta.url), "utf8"));
+  for (const s of stories) assert.deepEqual(checkThread(s, cfg, { style: "story" }), [], s[0]);
+  const story = stories[1];
+  const noDm = [...story.slice(0, 3), story[3].replace("Nak hibah dm je klik link kat bio.", "")];
   assert.match(checkThread(noDm, cfg, { style: "story" }).join(), /dm line/);
   assert.match(checkThread([story[0]], cfg, { style: "story" }).join(), /story thread has/);
+});
+
+test("story threads stay tight and worn lines are blocked", () => {
+  const cfg = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8")).thread;
+  const story = JSON.parse(readFileSync(new URL("./fixtures/stories.json", import.meta.url), "utf8"))[0];
+  const chk = (s) => checkThread(s, cfg, { style: "story" }).join(" | ");
+  assert.match(chk([story[0] + " la".repeat(60), ...story.slice(1)]), /post 1: is \d+ bytes \(max 240\)/);
+  assert.match(chk([story[0], story[1] + " la".repeat(30), ...story.slice(2)]), /max 320.*in total \(max 1100\)/);
+  assert.match(chk([story[0], "Tapi tu bukan lesen, bro.", ...story.slice(2)]), /worn line "bukan lesen"/);
+  assert.match(chk(["Kunci dah dapat. Memang best... tapi", ...story.slice(1)]), /worn line/);
+  assert.match(checkThread(["Hebat sangat la tu 🤡\nKorang ok ke?"], cfg, { style: "casual" }).join(), /worn line/);
 });
 
 test("topic tag goes on the root post only", async () => {

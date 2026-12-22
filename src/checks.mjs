@@ -88,6 +88,14 @@ function postProblems(t, i, say, { maxBytes = MAX_BYTES, maxEmojis = 3, ctaLink 
   }
 }
 
+// Lines the bot leaned on until they went stale (Arman, 22 Dec 2026). List lives in config thread.wornLines.
+function wornProblems(posts, wornLines = [], say) {
+  const norm = (s) => s.toLowerCase().replace(/[.\u2026]+/g, ".").replace(/\s+/g, " ");
+  posts.forEach((t, i) => {
+    for (const w of wornLines) if (norm(t || "").includes(norm(w))) say(i, `worn line "${w}" - write a fresh one`);
+  });
+}
+
 // One voice per thread (Arman, 17 Nov 2026): saya + you/korang, or aku + kau/korang. Never mixed.
 function voiceProblem(posts) {
   const all = posts.join("\n");
@@ -107,6 +115,7 @@ export function checkCasual(posts, thread = {}) {
   const say = (i, msg) => problems.push(`post ${i + 1}: ${msg}`);
   if (posts.length !== 1) problems.push(`a casual post is ONE post (got ${posts.length})`);
   posts.forEach((t, i) => postProblems(t, i, say, { maxBytes, maxEmojis }));
+  wornProblems(posts, thread.wornLines, say);
   const v = voiceProblem(posts); if (v) problems.push(v);
   const figs = figures(posts);
   if (figs.length > maxFigures) problems.push(`post has ${figs.length} money/percent figures (${figs.join(", ")}); max ${maxFigures}`);
@@ -139,7 +148,17 @@ export function checkThread(posts, thread = {}, { style } = {}) {
   }
   if (style === "story" && posts.length === 1) problems.push(`a story thread has ${minPostsPerThread}-${maxPostsPerThread} posts`);
 
-  posts.forEach((t, i) => postProblems(t, i, say, { maxEmojis: maxEmojisPerPost, ctaLink }));
+  // Story threads are kept tight (Arman, 22 Dec): limits in config thread.story.
+  const limits = style === "story" ? thread.story || {} : {};
+  posts.forEach((t, i) => postProblems(t, i, say, {
+    maxEmojis: maxEmojisPerPost, ctaLink,
+    maxBytes: (i === 0 ? limits.maxFirstPostBytes : limits.maxPostBytes) || MAX_BYTES,
+  }));
+  if (style === "story") {
+    wornProblems(posts, thread.wornLines, say);
+    const total = posts.reduce((n, t) => n + postLength(t || ""), 0);
+    if (limits.maxThreadBytes && total > limits.maxThreadBytes) problems.push(`story is ${total} bytes in total (max ${limits.maxThreadBytes}): cut a line that repeats the point`);
+  }
   const v = voiceProblem(posts); if (v) problems.push(v);
 
   const figs = figures(posts);

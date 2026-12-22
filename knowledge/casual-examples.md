@@ -1,4 +1,4 @@
-# Casual posts and story examples (Arman approved, 21 Dec 2026)
+# Casual posts and story examples (Arman approved, 21 and 22 Dec 2026)
 
 The bot writes in these styles. Learn the manner from them; never copy a line, a figure or an opener. Master copy: Arman's Threads Writing DNA doc (https://claude.ai/artifact/M4ZiFAN8gUFuvkHrZh9jT7).
 
@@ -33,17 +33,42 @@ Examples:
 8. *Scam*: Mesej "tahniah anda menang hadiah, klik link nie" pon ramai lagi kena 🤡 Duit simpanan bertahun-tahun boleh lesap dalam 5 minit. Korang pernah dapat mesej camni tak?
 9. *Duit*: Bayar kad kredit minimum je tiap bulan, rasa macam dah settle 😅 Padahal baki tu jalan terus dengan interest dia. Korang bayar full ke minimum je?
 10. *Takaful*: Mak ayah dah 60 lebih, takde medical card. Plan kita? "Nanti adik-beradik kongsi la" 🙃 Masalahnya bil hospital tak tunggu semua orang setuju. Family korang dah bincang ke belum?
+11. *Takaful*: Tengah kecemasan, baru sibuk selongkar email lama cari nombor polisi medical card 😅 / Korang simpan kat mana eh?
+12. *Hibah*: Nak tukar phone, survey sampai seminggu. Nak decide sapa dapat duit kalau kita takde, "nanti la" 🙃 / Hibah nie korang dah bincang ke belum?
+13. *Sakit kritikal*: Cuba kira jap. Kalau sakit kritikal sampai 6 bulan takleh kerja, simpanan korang tahan sampai bulan ke berapa je? 😬
+14. *Duit*: "Sikit je sebulan", ayat paling bahaya lepas gaji masuk 🤡 / Tup-tup Pay Later dah 4 jalan serentak. Korang berani total kan tak?
 
 ("/" marks a line break.)
 
 ## Story thread (9 of 30 a day)
 
-4-5 posts, the 7 steps, scolding voice, ending with the dm CTA (`thread.dmLine`, product = the topic: medical card, hibah, plan sakit kritikal) and `Duit Je Bro`. Post 1 may end on a cliffhanger ("Memang best..... tapi") that post 2 picks up.
+Tight since 22 Dec (Arman): 4 posts by default (5 only when the CTA needs its own post), the 7 steps, scolding voice, ending with the dm CTA (`thread.dmLine`, product = the topic) and `Duit Je Bro`.
 
-Example (provocative slot, topic Hibah):
+- **Length:** whole thread max 1,100 bytes; post 1 aim for 180 (hard limit 240, for viral runs); every other post max 320.
+- **One scene, one point, one action.** Keep the sharpest image and cut the rest. No second example that says the same thing.
+- **Short lines.** If a line can go and the thread still lands, cut it. Fewer words, never a softer voice.
+- **No worn lines** (`thread.wornLines` in config.json, blocked by the code check): never reuse them or a light rewording.
+- **Death and illness:** contempt goes at the habit of putting things off, never a joke about the grave, the dead or the grieving.
 
-1. Rumah RM400k you sign laju-laju, siap buat open house. Tapi takaful loan rumah tu you tick yang paling murah sebab nak jimat. Bijak sangat. 🤡 / Kunci dah dapat, langsir baru, anak dah pilih bilik. Memang best..... tapi
-2. Kalau you takde esok, rumah tu siapa nak bayar? / Bayangkan isteri you pegang surat bank. Baki loan masih ratus ribu, gaji dia sorang tak lepas. Boleh jadi rumah tu kena lelong, anak-anak pindah rumah sewa kecik. 😬 / Rumah impian you jadi hutang orang yang you paling sayang.
-3. Ya, masa sign tu semua benda nak bayar. Deposit, lawyer, renovate. Memang sesak. / Tapi tu bukan lesen nak biar family tanggung risiko, bro. / Dua benda je. Check balik cover loan rumah you, cukup ke tak sampai habis. Kalau tak cukup, kenal hibah takaful. Simple je: kalau you meninggal, dia bagi duit sekali gus pada orang yang you pilih, ikut had plan you.
-4. Takaful ni bukan kos tambahan, bro. / Tu cara you pastikan kunci rumah tu kekal dalam tangan family, walaupun you dah takde. / Sayang family bukan setakat beli rumah. Sayang tu pastikan dorang tak kena keluar dari rumah tu.
-5. Kalau nak tips2 duit boleh follow saya. Nak hibah dm je klik link kat bio. / Rumah you dah selamat ke belum? / Duit Je Bro
+Approved examples (manner only, never copy a line, image or opener):
+
+**Duit: car loan (provocative)**
+
+1. Sanggup berhutang kereta sembilan tahun, semata-mata nak impress orang kat traffic light yang tak kenal you pun. Hebat. 🤡 / Simpanan? "Nanti la, bulan depan."
+2. Kalau esok kereta tu masuk workshop, you nak bayar pakai apa? Like kat IG? / Bayangkan minggu yang sama anak demam panas. You duduk dalam kereta cantik tu, kira duit syiling nak isi minyak. / Kalau ansuran sangkut berbulan-bulan, boleh jadi kereta kena tarik. Jiran yang dulu puji, mengintai dari tingkap. 😬
+3. Loan lulus tak sama dengan mampu, bro. / Ya, penat kerja, teringin nak rasa satu benda best. Tapi ego tu you bayar tiap bulan tanpa gagal. Suruh simpan, terus takde duit. Pandai pulak pilih. / Malam gaji masuk, asingkan dulu sikit kat akaun lain. Baru bayar benda lain.
+4. Anak you takkan ingat sport rim you saiz berapa. Dia ingat mak ayah dia gaduh pasal duit. / Tabung tu untuk tayar pecah. Plan takaful untuk benda besar yang plan tu cover, macam sakit teruk. / Kalau nak tips2 duit boleh follow saya. Nak plan takaful dm je klik link kat bio. / Duit Je Bro
+
+**Hibah (provocative)**
+
+1. Duit simpanan you rahsiakan dari family macam rahsia negara. Kalau you takde esok, dorang nak tahu dari mana?
+2. Bayangkan isteri you kat kaunter bank, pegang sijil kematian you. Duit you ada, tapi dia belum boleh sentuh. 🥺 / Borang tak lengkap, adik-beradik belum sepakat. Boleh jadi bertahun dia tunggu. / Susu anak pulak habis malam tu. Dia terpaksa pinjam jiran, padahal you tinggalkan duit.
+3. Tak sebut pasal mati, you ingat dia tak datang ke? / Ya, topik ni berat, memang tak selesa. Tapi you yang mengelak, family yang kena beratur. Pentingkan diri namanya. / Malam ni, tulis semua akaun you, bagitahu family. Lepas tu kenal hibah takaful: kalau you meninggal, duit dia untuk orang yang you pilih, ikut had plan.
+4. Family you nanti nak menangis rindu you, bukan menangis kat kaunter bank. / Urus sekarang, itu pelukan terakhir yang you sempat siapkan. / Kalau nak tips2 duit boleh follow saya. Nak hibah dm je klik link kat bio. / Duit Je Bro
+
+**Medical card (normal hook)**
+
+1. Masa sihat, medical card you cakap membazir. Bila dah sakit baru terhegeh-hegeh cari, time tu boleh jadi dah tak lepas. 😬
+2. "Nanti la, saya sihat lagi." Berapa kali dah you guna ayat tu? / Kalau satu pagi doktor tengok result you lama-lama, lepas tu tanya, "datang dengan siapa?" / Bayangkan malam tu baru you nak isi borang medical card. Soalan dia: pernah sakit apa? Jari you terus berhenti. 🥺
+3. Badan you tak pernah janji nak tunggu bonus masuk. / Ya, bil banyak, benda tak nampak memang senang letak belakang. Tapi phone baru tak pernah pulak you tangguh. Diri sendiri you suruh beratur belakang gajet. / Medical card tolong bayar bil hospital, ikut had plan. Mohon minggu ni, masa you masih sihat.
+4. Orang yang teman you kat wad patut pegang tangan you, bukan pegang bil. / Medical card tu untuk dia jugak, supaya dia boleh risau pasal you je. / Kalau nak tips2 duit boleh follow saya. Nak medical card dm je klik link kat bio. / Duit Je Bro

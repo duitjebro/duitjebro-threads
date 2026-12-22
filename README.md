@@ -1,6 +1,6 @@
 # Duit Je Bro Threads Autopilot
 
-Posts 30 threads of 4-5 posts a day (up to 150 posts) and replies to comments, mentions and relevant public posts, 24/7, with no PC switched on.
+Posts 30 times a day (21 casual posts and 9 tight story threads of about 4 posts) and replies to comments, mentions and relevant public posts, 24/7, with no PC switched on.
 
 ## How it fits together
 

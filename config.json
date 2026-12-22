@@ -98,7 +98,23 @@
         "Scam": "DUIT"
       },
       "keywordReply": "Kalau nak {what}, comment {KEYWORD}, nanti sy reply."
-    }
+    },
+    "story": {
+      "maxThreadBytes": 1100,
+      "maxFirstPostBytes": 240,
+      "maxPostBytes": 320
+    },
+    "wornLines": [
+      "bukan kos tambahan",
+      "cara you pastikan",
+      "cara kau pastikan",
+      "bukan lesen",
+      "sayang family bukan setakat",
+      "simple je:",
+      "hebat sangat la tu",
+      "bijak sangat la tu",
+      "memang best..... tapi"
+    ]
   },
   "sheet": {
     "id": "1v9ob-KNOLyxx7xV8NYyVqPgVlXBXSyhkGKnL4WlWkCs",
