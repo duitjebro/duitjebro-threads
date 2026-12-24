@@ -17,4 +17,4 @@ These are what the reviewer flagged most in the Bot Log (15-16 Nov 2026), plus t
 13. **Two questions in the last post.** At most one, the cheeky one; none is fine too.
 14. **Empathy with no scold, or scold with no empathy (Arman, 17 Dec).** The empathy step shows you understand why it happened (a fresh line, not a stock "saya faham"), then still scolds. Contempt goes at money habits and choices, never at race, religion, royalty, health, or a named person.
 15. **An invented person.** No "kawan saya", "client saya", "ada sorang makcik" unless it is in the source. Use "Bayangkan". (Funny casual posts may use a "Kawan:" or "Officemate:" mini dialogue.)
-16. **The wrong emoji on a heavy topic.** No 💀 or 😂 on death, illness or a family's loss; use 😬, 🥺 or none.
+16. **Any emoji.** None anywhere since 24 Dec (Arman). Let the words carry the tone.

@@ -66,7 +66,7 @@ export function figures(posts) {
 export function emojiCount(text) {
   const seg = new Intl.Segmenter("en", { granularity: "grapheme" });
   let n = 0;
-  for (const { segment } of seg.segment(text)) if (/\p{Extended_Pictographic}/u.test(segment)) n++;
+  for (const { segment } of seg.segment(text)) if (/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(segment)) n++;
   return n;
 }
 
@@ -82,7 +82,7 @@ function postProblems(t, i, say, { maxBytes = MAX_BYTES, maxEmojis = 3, ctaLink,
   const first = lines.find((l) => l.trim()) || "";
   if (/^\s*nanti\b/i.test(first) && !/\bkalau\b/i.test(first)) say(i, 'opener "Nanti ..." needs "kalau" (never a worst case as certain)');
   const emojis = emojiCount(t);
-  if (emojis > maxEmojis) say(i, `has ${emojis} emojis (max ${maxEmojis}, 👉🏻 counts)`);
+  if (emojis > maxEmojis) say(i, maxEmojis ? `has ${emojis} emojis (max ${maxEmojis})` : `has ${emojis} emojis: remove them, no emoji in any post`);
   if (ctaLink) for (const m of t.match(/duitjebro\.netlify\.app\S*/gi) || []) {
     if (m !== ctaLink) say(i, `link "${m}" must be exactly ${ctaLink}`);
   }
@@ -183,7 +183,7 @@ export function checkThread(posts, thread = {}, { style, funny, punchline } = {}
     const kw = new RegExp(`\\bcomment\\s+["“']?(${words.join("|")})\\b`, "i");
     if (!words.length || !lastLines.some((l) => kw.test(l))) problems.push(`last post needs a keyword CTA line like "Comment ${words[0] || "MEDICAL"} kat bawah..." (keywords: ${words.join(", ")})`);
     if (/duitjebro\.netlify\.app/i.test(posts.join("\n"))) problems.push("keyword CTA mode: no form link in the thread (the link goes in the reply to the keyword comment and in the bio)");
-  } else if (!lastLines.includes(`👉🏻 ${ctaLink}`)) problems.push(`last post needs the line "👉🏻 ${ctaLink}" on its own`);
+  } else if (!lastLines.includes(ctaLink)) problems.push(`last post needs the line "${ctaLink}" on its own`);
   if (lastLines[lastLines.length - 1] !== signOff) problems.push(`last post must end with exactly "${signOff}"`);
 
   return problems;

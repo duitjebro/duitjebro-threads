@@ -20,7 +20,7 @@ A kawan who knows takaful, not a salesman. Rojak BM-English in the same sentence
 - Dry sarcasm ("Tahniah.") and the number-promise hook ("Check 8 benda ni dulu") are now "use sparingly".
 - Short worked calculation ("Jom kira2, Lets think about it") with a label for each number; say which figures are examples.
 - Max 2 lines per paragraph, one idea per line. Bullet points are allowed for short points (no bullet symbols in prose).
-- 2-3 emojis per post on punchlines, never more than 3. CAPS on 1-3 words.
+- Emojis: the DNA allows 2-3 per post, but Arman turned them off for Threads on 24 Dec 2026: use none. CAPS on 1-3 words.
 - Fear is go-easy: hyperbole and light urgency fine, no shaming, never a worst case as certain (use "kalau", "boleh jadi").
 - Admit limits openly; give one practical prep step.
 
@@ -35,10 +35,10 @@ Threads (15 Nov): "42 (6 a day, autopilot)" posts a week, 4-5 post threads, hook
 TikTok/Instagram: 2-3 a week each, only when Arman asks; CTA says "link kat bio" (no URL in captions); bio links ?src=tiktok, ?src=ig, ?src=fb.
 
 ## CTA (Threads)
-Follow-me line, then `👉🏻 duitjebro.netlify.app/?src=threads` on its own line, then the closing line(s), then exactly "Duit Je Bro". The CTA block has ONE question (the cheeky line may carry it). The DNA's CTA table (15 Nov) now shows the same example for every type: "Link in bio: semak berapa coverage korang perlu" (a bio-style line; the Threads rule above is unchanged unless Arman says otherwise).
+Follow-me line, then `duitjebro.netlify.app/?src=threads` on its own line, then the closing line(s), then exactly "Duit Je Bro". The CTA block has ONE question (the cheeky line may carry it). The DNA's CTA table (15 Nov) now shows the same example for every type: "Link in bio: semak berapa coverage korang perlu" (a bio-style line; the Threads rule above is unchanged unless Arman says otherwise).
 
 ## His best posts (voice reference, still written with "kau": use "you" now)
 1. "Kalau umur kau dah 25-29, jangan sibuk fikir nak beli rumah dulu. / Check 8 benda ni dulu. / Sebab masuk 30 dengan gaji RM6k tapi financial foundation kosong... tak semestinya lebih baik daripada orang gaji RM4k tapi duit dia tersusun."
 2. Cancer awareness post (personal: "Had a great talk pagi tadi about breast cancer...", stacked short lines, CAPS "ITU SEMUA ORANG ADA HARI NI!").
-3. "Fresh grad gaji RM3,000. / Kereta RM100,000. / Tahniah. / Kau baru dapat kerja... / tapi dah bagi sebahagian besar future salary kau dekat bank. 💀"
+3. "Fresh grad gaji RM3,000. / Kereta RM100,000. / Tahniah. / Kau baru dapat kerja... / tapi dah bagi sebahagian besar future salary kau dekat bank."
 Match these over any rule (except the pronoun change).

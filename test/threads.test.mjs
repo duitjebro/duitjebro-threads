@@ -60,7 +60,7 @@ const good = [
   "Bayangkan anak you tanya kenapa kena pindah rumah.\n\nBukan sebab you tak sayang. Sebab takde siapa ganti gaji you.",
   "Saya faham, bulan-bulan pun dah ketat.\n\nMula dengan satu benda je: tulis semua bil tetap you.",
   "Protection ni bukan kos.\n\nIni cara you cakap sayang kat family, walaupun you dah takde.",
-  "Follow saya untuk tip duit macam ni.\n\n👉🏻 duitjebro.netlify.app/?src=threads\n\nFamily you tahu tak nak buat apa kalau jadi apa-apa? 😅\n\nDuit Je Bro",
+  "Follow saya untuk tip duit macam ni.\n\nduitjebro.netlify.app/?src=threads\n\nFamily you tahu tak nak buat apa kalau jadi apa-apa? 😅\n\nDuit Je Bro",
 ];
 
 test("checkThread passes a clean thread", () => {
@@ -71,7 +71,7 @@ test("checkThread catches voice, brand, jargon, labels and stiff words", () => {
   const bad = (text) => checkThread([text, ...good.slice(1)]).join(" | ");
   assert.match(bad("Kitorang faham."), /saya/);
   assert.match(bad("Aku dah cakap."), /voice: mixes/);
-  assert.deepEqual(checkThread(["Kau dah cakap. Aku pun.", "Gaji kau habis?", "Korang pernah?", "Follow aku.\n\n👉🏻 duitjebro.netlify.app/?src=threads\n\nDuit Je Bro"]), []);
+  assert.deepEqual(checkThread(["Kau dah cakap. Aku pun.", "Gaji kau habis?", "Korang pernah?", "Follow aku.\n\nduitjebro.netlify.app/?src=threads\n\nDuit Je Bro"]), []);
   assert.match(bad("Etiqa ada plan."), /never name/);
   assert.match(bad("Plan AIA pun sama."), /never name/);
   assert.match(bad("Ada deductible RM500."), /jargon/);
@@ -91,6 +91,18 @@ test("checkThread caps figures at 2 and emojis at 3 per post", () => {
   assert.deepEqual(figures(["Isi form 30 saat je."]), []); // "form 30" is not RM30
   assert.equal(emojiCount("👉🏻 ok 😬😅"), 3);
   assert.match(checkThread(["Wei 😬😅💀🔥", ...good.slice(1)]).join(), /4 emojis/);
+  assert.equal(emojiCount("RM80 je, 3 hari 1 minggu"), 0); assert.equal(emojiCount("🇲🇾 1️⃣"), 2);
+});
+
+test("no emoji in any post (Arman, 24 Dec)", () => {
+  const cfg = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8")).thread;
+  const q = "Gaji masuk 25hb, 28hb dah tinggal RM80. Macam mana korang survive eh?";
+  for (const o of [{ style: "casual" }, { style: "casual", funny: true }]) {
+    assert.deepEqual(checkThread([q], cfg, o), []);
+    assert.match(checkThread([q + " 😅"], cfg, o).join(), /no emoji/);
+  }
+  assert.match(checkThread(["Hebat 🤡", "a", "b", "c"], cfg, { style: "story" }).join(), /post 1: has 1 emojis: remove them/);
+  assert.equal(emojiCount(cfg.casual.keywordReply + cfg.dmLine), 0);
 });
 
 test("checkThread enforces post count, CTA link line and sign-off", () => {
@@ -106,7 +118,7 @@ test("checkThread allows a single post and enforces the keyword CTA", () => {
   const single = "Medical card you cover sampai BERAPA sebenarnya? 😬\n\nRamai tak pernah check had setahun dia.\n\nFollow saya untuk tip duit macam ni.\nComment MEDICAL kat bawah, saya reply dengan checklist.\n\nDuit Je Bro";
   assert.deepEqual(checkThread([single], cfg), []);
   assert.match(checkThread([single.replace("Comment MEDICAL", "Tulis apa-apa")], cfg).join(), /keyword CTA/);
-  assert.match(checkThread([single + "\n👉🏻 duitjebro.netlify.app/?src=threads"], cfg).join(" | "), /no form link/);
+  assert.match(checkThread([single + "\nduitjebro.netlify.app/?src=threads"], cfg).join(" | "), /no form link/);
   assert.match(checkThread(["a", "b"], cfg).join(), /needs 1, or 4-5/);
 });
 
@@ -174,7 +186,7 @@ test("slot-check: 15 a day from config, one per hour, :30 run is only a back-up"
 
 test("casual posts: one short post ending in a question, no CTA or sign-off", () => {
   const cfg = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8")).thread;
-  const ok = "Gaji masuk 25hb, 28hb dah tinggal RM80. Takpe, Pay Later kan ada 🤡\nMacam mana korang survive eh?";
+  const ok = "Gaji masuk 25hb, 28hb dah tinggal RM80. Takpe, Pay Later kan ada\nMacam mana korang survive eh?";
   assert.deepEqual(checkThread([ok], cfg, { style: "casual" }), []);
   const ex = readFileSync(new URL("../knowledge/casual-examples.md", import.meta.url), "utf8")
     .split("\n").filter((l) => /^\d+\. \*[^*]+\*: /.test(l)).map((l) => l.replace(/^\d+\. \*[^*]+\*: /, "").replace(/ \/ /g, "\n"));
@@ -205,8 +217,8 @@ test("funny casual posts: 3 of 9, product-free, may end on the joke only in a pu
   assert.equal(ex.length, 3);
   assert.equal(chk(ex[0]), ""); assert.equal(chk(ex[1]), ""); assert.equal(chk(ex[2], { punchline: true }), "");
   assert.match(chk(ex[2]), /question/);
-  assert.match(chk("Medical card pon sy bayar guna Pay Later 🤡 Korang?"), /no takaful/);
-  assert.equal(chk("Rider berhenti rehat pon sy tahu 😅 Korang refresh berapa kali?"), "");
+  assert.match(chk("Medical card pon sy bayar guna Pay Later. Korang?"), /no takaful/);
+  assert.equal(chk("Rider berhenti rehat pon sy tahu. Korang refresh berapa kali?"), "");
 });
 
 test("story threads end with the dm CTA and sign-off", () => {
@@ -224,10 +236,10 @@ test("story threads stay tight and worn lines are blocked", () => {
   const story = JSON.parse(readFileSync(new URL("./fixtures/stories.json", import.meta.url), "utf8"))[0];
   const chk = (s) => checkThread(s, cfg, { style: "story" }).join(" | ");
   assert.match(chk([story[0] + " la".repeat(60), ...story.slice(1)]), /post 1: is \d+ bytes \(max 240\)/);
-  assert.match(chk([story[0], story[1] + " la".repeat(30), ...story.slice(2)]), /max 320.*in total \(max 1100\)/);
+  assert.match(chk([story[0], story[1] + " la".repeat(40), ...story.slice(2)]), /max 320.*in total \(max 1100\)/);
   assert.match(chk([story[0], "Tapi tu bukan lesen, bro.", ...story.slice(2)]), /worn line "bukan lesen"/);
   assert.match(chk(["Kunci dah dapat. Memang best... tapi", ...story.slice(1)]), /worn line/);
-  assert.match(checkThread(["Hebat sangat la tu 🤡\nKorang ok ke?"], cfg, { style: "casual" }).join(), /worn line/);
+  assert.match(checkThread(["Hebat sangat la tu\nKorang ok ke?"], cfg, { style: "casual" }).join(), /worn line/);
 });
 
 test("topic tag goes on the root post only", async () => {

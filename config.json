@@ -9,7 +9,7 @@
     "minMinutesBetweenThreads": 20,
     "maxReviews": 2,
     "maxFigures": 2,
-    "maxEmojisPerPost": 3,
+    "maxEmojisPerPost": 0,
     "provocativeHooksPerDay": 5,
     "provocativeWindows": [
       "08:00",
@@ -69,7 +69,7 @@
     "dmLine": "Kalau nak tips2 duit boleh follow saya. Nak {product} dm je klik link kat bio.",
     "casual": {
       "maxBytes": 350,
-      "maxEmojis": 2,
+      "maxEmojis": 0,
       "examples": "knowledge/casual-examples.md",
       "topicTags": {
         "Takaful": "MEDICAL",
