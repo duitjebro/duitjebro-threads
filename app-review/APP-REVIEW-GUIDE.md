@@ -33,30 +33,12 @@ In the Threads use case **Settings** (where you set the redirect URL before), pu
 ## Step 3. Business verification (you, only if the dashboard asks)
 If App Review shows "Business verification required", follow its link. Use your SSM registration or your agency details, and have an IC and a business document ready. Meta usually takes 1–5 working days. If the dashboard does not ask for it, skip this step.
 
-## Step 4. Record two short screen videos (you, 10 min)
-On your PC, in the `8. Threads autopilot` folder, open PowerShell and run:
-
-```
-node review/server.mjs
-```
-
-Open http://127.0.0.1:5178 in Chrome. Record with the **Windows key + Alt + R** shortcut (Xbox Game Bar) or the Snipping Tool's video mode. Keep each video under 2 minutes, in English, with no voice needed.
-
-**Video 1: threads_keyword_search**
-1. Start with the Threads login screen to show how the account connects. Run `node scripts/token.mjs` in a second PowerShell window. When the Threads permission screen opens, let the camera see it, click Allow, then stop there. You do not need to paste the code back.
-2. Switch to the review screen. The header shows "Signed in as @duit.jebro".
-3. On the **Keyword search** tab, type `takaful` and click **Search public posts**. Wait for the results.
-4. On one result, type a short reply, for example "I'm an Etiqa agent. Start by checking what your company card covers. Do you have one?", and click **Publish reply**. Wait for "Reply published", click **View**, and show the reply on Threads.
-   - Use one of your own posts for this demo, so you do not reply to a stranger before approval.
-5. Stop recording.
-
-**Video 2: threads_manage_mentions**
-1. Before you record, ask a friend to post on Threads with "@duit.jebro" in it, or post one from a second account of your own.
-2. Record: open the review screen, click the **Mentions** tab, then **Load mentions of @duit.jebro**.
-3. Type a reply to the mention, click **Publish reply**, then click **View** to show it on Threads.
-4. Stop recording.
-
-Until Meta approves, mentions only show accounts that are Threads Testers on your app, so the friend's account may not appear yet. If it doesn't, add that account as a Threads Tester first (App roles → Roles), the same way you added duit.jebro.
+## Step 4. Record one screen video (you, about 5 min); Claude cuts it into three
+Run `node review/server.mjs`, open http://127.0.0.1:5178 in Chrome (full window, other tabs closed), record with **Windows key + Alt + R**. No voice. Do not show a terminal, the app secret or the token. Do NOT remove the app from Threads settings: that would stop the live bot.
+1. **Account** tab: wait 3 seconds on the permission list, click **Log in with Threads**, wait 3 seconds, click Continue/Allow. When the website opens, go back to http://127.0.0.1:5178 and click **Load my account**. Scroll slowly.
+2. **Keyword search** tab: type `medical card`, click **Search public posts**. On a normal post of ours click **View conversation**, type a reply, click **Publish reply**, wait for "Reply published", click **View**.
+3. **Mentions** tab: click **Load mentions**, then **View conversation** on the first one, then **open on Threads**.
+4. Stop. The file lands in Videos/Captures. Claude adds English captions, hides the login code in the address bar, and makes three clips: threads_basic, threads_keyword_search, threads_manage_mentions. Each clip starts with the login.
 
 ## Step 5. Request the permissions (you, 10 min; copy the text below)
 Go to **App Review → Permissions and Features** (or the Threads use case's **Permissions** list). Next to each permission, click **Request advanced access**, then fill in the form.
