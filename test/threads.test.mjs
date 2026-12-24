@@ -60,7 +60,7 @@ const good = [
   "Bayangkan anak you tanya kenapa kena pindah rumah.\n\nBukan sebab you tak sayang. Sebab takde siapa ganti gaji you.",
   "Saya faham, bulan-bulan pun dah ketat.\n\nMula dengan satu benda je: tulis semua bil tetap you.",
   "Protection ni bukan kos.\n\nIni cara you cakap sayang kat family, walaupun you dah takde.",
-  "Follow saya untuk tip duit macam ni.\n\nduitjebro.netlify.app/?src=threads\n\nFamily you tahu tak nak buat apa kalau jadi apa-apa? 😅\n\nDuit Je Bro",
+  "Follow saya untuk tip duit macam ni.\n\nduitjebro.com.my/?src=threads\n\nFamily you tahu tak nak buat apa kalau jadi apa-apa? 😅\n\nDuit Je Bro",
 ];
 
 test("checkThread passes a clean thread", () => {
@@ -71,7 +71,7 @@ test("checkThread catches voice, brand, jargon, labels and stiff words", () => {
   const bad = (text) => checkThread([text, ...good.slice(1)]).join(" | ");
   assert.match(bad("Kitorang faham."), /saya/);
   assert.match(bad("Aku dah cakap."), /voice: mixes/);
-  assert.deepEqual(checkThread(["Kau dah cakap. Aku pun.", "Gaji kau habis?", "Korang pernah?", "Follow aku.\n\nduitjebro.netlify.app/?src=threads\n\nDuit Je Bro"]), []);
+  assert.deepEqual(checkThread(["Kau dah cakap. Aku pun.", "Gaji kau habis?", "Korang pernah?", "Follow aku.\n\nduitjebro.com.my/?src=threads\n\nDuit Je Bro"]), []);
   assert.match(bad("Etiqa ada plan."), /never name/);
   assert.match(bad("Plan AIA pun sama."), /never name/);
   assert.match(bad("Ada deductible RM500."), /jargon/);
@@ -119,7 +119,7 @@ test("checkThread allows a single post and enforces the keyword CTA", () => {
   const single = "Medical card you cover sampai BERAPA sebenarnya? 😬\n\nRamai tak pernah check had setahun dia.\n\nFollow saya untuk tip duit macam ni.\nComment MEDICAL kat bawah, saya reply dengan checklist.\n\nDuit Je Bro";
   assert.deepEqual(checkThread([single], cfg), []);
   assert.match(checkThread([single.replace("Comment MEDICAL", "Tulis apa-apa")], cfg).join(), /keyword CTA/);
-  assert.match(checkThread([single + "\nduitjebro.netlify.app/?src=threads"], cfg).join(" | "), /no form link/);
+  assert.match(checkThread([single + "\nduitjebro.com.my/?src=threads"], cfg).join(" | "), /no form link/);
   assert.match(checkThread(["a", "b"], cfg).join(), /needs 1, or 4-5/);
 });
 
@@ -298,7 +298,7 @@ test("replies on other people's posts: off by default, few, no link, never repea
   assert.match(bad({ onOthers: [r("a", 2)] }), /less than 5 minutes/);
   assert.match(bad({ onOthers: [r("a", 3000, "", "P1")] }), /already replied on this post/);
   assert.match(bad({ repliedToUsers: ["siti"] }), /this person/);
-  assert.match(bad({ text: "Isi form ni duitjebro.netlify.app/?src=threads" }), /no link/);
+  assert.match(bad({ text: "Isi form ni duitjebro.com.my/?src=threads" }), /no link/);
   assert.match(bad({ text: "Boleh check dulu bro 🙏" }), /emoji/);
   assert.match(bad({ text: "Medical card ada had setahun, check dulu." }), /does not say/);
   assert.match(bad({ onOthers: [r("a", 3000, "Betul. Check dulu had setahun dia!")] }), /repeats a line/);

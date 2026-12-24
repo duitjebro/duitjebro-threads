@@ -84,7 +84,7 @@ function postProblems(t, i, say, { maxBytes = MAX_BYTES, maxEmojis = 3, ctaLink,
   if (/^\s*nanti\b/i.test(first) && !/\bkalau\b/i.test(first)) say(i, 'opener "Nanti ..." needs "kalau" (never a worst case as certain)');
   const emojis = emojiCount(t);
   if (emojis > maxEmojis) say(i, maxEmojis ? `has ${emojis} emojis (max ${maxEmojis})` : `has ${emojis} emojis: remove them, no emoji in any post`);
-  if (ctaLink) for (const m of t.match(/duitjebro\.netlify\.app\S*/gi) || []) {
+  if (ctaLink) for (const m of t.match(/duitjebro\.(?:com\.my|netlify\.app)\S*/gi) || []) {
     if (m !== ctaLink) say(i, `link "${m}" must be exactly ${ctaLink}`);
   }
 }
@@ -132,7 +132,7 @@ export function checkCasual(posts, thread = {}, { funny = false, punchline = fal
   if (/\bfollow\s+(saya|sy|aku)\b/i.test(t)) problems.push("casual post has no follow line");
   const words = Object.keys(thread.ctaKeywords || { MEDICAL: 1, HIBAH: 1, KRITIKAL: 1, DUIT: 1 });
   if (new RegExp(`\\bcomment\\s+["“']?(${words.join("|")})\\b`, "i").test(t)) problems.push("casual post has no keyword line: it goes in the bot's own reply under the post");
-  if (/duitjebro\.netlify\.app|https?:\/\//i.test(t)) problems.push("casual post has no link");
+  if (/duitjebro\.(?:com\.my|netlify\.app)|https?:\/\//i.test(t)) problems.push("casual post has no link");
   if (/\bdm\b/i.test(t)) problems.push('casual post has no "dm" line');
   return problems;
 }
@@ -141,7 +141,7 @@ export function checkThread(posts, thread = {}, { style, funny, punchline } = {}
   if (style === "casual") return checkCasual(posts, thread, { funny, punchline });
   const {
     minPostsPerThread = 4, maxPostsPerThread = 5, maxFigures = 2, maxEmojisPerPost = 3,
-    ctaLink = "duitjebro.netlify.app/?src=threads", signOff = "Duit Je Bro",
+    ctaLink = "duitjebro.com.my/?src=threads", signOff = "Duit Je Bro",
     ctaMode = "link", ctaKeywords = {},
   } = thread;
   const problems = [];
@@ -177,13 +177,13 @@ export function checkThread(posts, thread = {}, { style, funny, punchline } = {}
     // DM CTA (Arman, 21 Dec): "Kalau nak tips2 duit boleh follow saya. Nak <product> dm je klik link kat bio."
     if (!/\bfollow\s+(saya|sy|aku)\b/i.test(last)) problems.push('last post needs the follow line ("Kalau nak tips2 duit boleh follow saya.")');
     if (!(/\bdm\b/i.test(last) && /\bbio\b/i.test(last))) problems.push('last post needs the dm line ("Nak hibah dm je klik link kat bio.")');
-    if (/duitjebro\.netlify\.app|https?:\/\//i.test(posts.join("\n"))) problems.push("dm CTA: no link in the thread (the link is in the bio)");
+    if (/duitjebro\.(?:com\.my|netlify\.app)|https?:\/\//i.test(posts.join("\n"))) problems.push("dm CTA: no link in the thread (the link is in the bio)");
   } else if (ctaMode === "keyword") {
     // Keyword CTA (Arman, 7 Dec): "Comment MEDICAL ..." in the last post, no link anywhere in the thread.
     const words = Object.keys(ctaKeywords);
     const kw = new RegExp(`\\bcomment\\s+["“']?(${words.join("|")})\\b`, "i");
     if (!words.length || !lastLines.some((l) => kw.test(l))) problems.push(`last post needs a keyword CTA line like "Comment ${words[0] || "MEDICAL"} kat bawah..." (keywords: ${words.join(", ")})`);
-    if (/duitjebro\.netlify\.app/i.test(posts.join("\n"))) problems.push("keyword CTA mode: no form link in the thread (the link goes in the reply to the keyword comment and in the bio)");
+    if (/duitjebro\.(?:com\.my|netlify\.app)/i.test(posts.join("\n"))) problems.push("keyword CTA mode: no form link in the thread (the link goes in the reply to the keyword comment and in the bio)");
   } else if (!lastLines.includes(ctaLink)) problems.push(`last post needs the line "${ctaLink}" on its own`);
   if (lastLines[lastLines.length - 1] !== signOff) problems.push(`last post must end with exactly "${signOff}"`);
 
