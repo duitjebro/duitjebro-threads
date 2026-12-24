@@ -11,7 +11,7 @@ const ACCOUNT = "duit.jebro";
 const LOGIN = "https://threads.com/oauth/authorize?" + new URLSearchParams({
   client_id: process.env.THREADS_APP_ID || "",
   redirect_uri: "https://duitjebro.netlify.app/",
-  scope: "threads_basic,threads_content_publish,threads_manage_replies,threads_read_replies,threads_manage_mentions,threads_keyword_search",
+  scope: "threads_basic,threads_content_publish,threads_manage_replies,threads_read_replies,threads_manage_mentions,threads_keyword_search,threads_manage_insights",
   response_type: "code",
 });
 
@@ -46,6 +46,7 @@ const page = `<!doctype html>
     <li><b>threads_keyword_search</b>: find public posts by keyword</li>
     <li><b>threads_manage_mentions</b>: find posts that mention our account</li>
     <li><b>threads_read_replies</b>: read the replies in a conversation</li>
+    <li><b>threads_manage_insights</b>: see how our own posts perform</li>
     <li><b>threads_manage_replies</b> and <b>threads_content_publish</b>: publish our replies</li>
   </ul>
   <a class="btn" id="login" href="/login">Log in with Threads</a>
