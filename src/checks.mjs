@@ -14,6 +14,7 @@ const BANNED = [
   // Baku words (Arman, 22 Nov): say it the way people talk.
   [/\bsifar\b/i, 'baku "sifar" (say "tak bayar langsung", "free", "kosong")'],
   [/\bpercuma\b/i, 'baku "percuma" (say "free")'],
+  [/\bansuran\b/i, 'baku "ansuran" (say "monthly", e.g. "monthly kereta RM1,100")'],
   [/\btidak\b/i, 'baku "tidak" (say "tak")'],
   [/\b(adalah|sekiranya|oleh itu|manakala|tersebut|walau bagaimanapun|bagaimanapun|justeru)\b/i, "baku word (say it like you talk at the mamak)"],
   [/\bpay\s?later\b/, '"Pay Later" is two words with capitals'],

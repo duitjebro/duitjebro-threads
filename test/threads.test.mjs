@@ -82,6 +82,7 @@ test("checkThread catches voice, brand, jargon, labels and stiff words", () => {
   assert.match(bad("Info umum sahaja."), /disclaimer/);
   assert.match(bad("Nak bayar sifar bila masuk wad."), /baku/);
   assert.match(bad("Ini tidak adil."), /baku/);
+  assert.match(bad("Ansuran kereta kau RM1,100."), /monthly/);
   assert.equal(checkThread(["Nanti kalau gaji you jadi separuh, macam mana?", ...good.slice(1)]).length, 0);
 });
 

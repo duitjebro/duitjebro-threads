@@ -28,7 +28,7 @@ Examples:
 3. *Takaful*: Medical benefit office tu best, tapi dia ikut kerja. Resign ke kena buang ke, benefit pon hilang sekali. Korang ada backup sendiri ke harap kat office je?
 4. *KWSP*: Ramai cakap "takpe, KWSP ada". Lepas tu Akaun Fleksibel keluar tiap kali ada sale. Pencen nanti nak makan apa eh?
 5. *Hibah*: Ramai ingat penama KWSP tu terus dapat semua duit. Sebenarnya penama tu macam pemegang amanah je, kena bahagi ikut faraid. Korang dah tahu ke baru tahu?
-6. *Duit*: Gaji RM3,000, ansuran kereta RM1,100. Tapi bila tanya pasal medical card, "mahal la bro". Logic dia kat mana eh?
+6. *Duit*: Gaji RM3,000, monthly kereta RM1,100. Tapi bila tanya pasal medical card, "mahal la bro". Logic dia kat mana eh?
 7. *Sakit kritikal*: Medical card bayar bil hospital. Tapi kalau sakit teruk sampai berbulan-bulan tak boleh kerja, sewa rumah sapa bayar? Korang tahu tak beza dua benda nie?
 8. *Scam*: Mesej "tahniah anda menang hadiah, klik link nie" pon ramai lagi kena. Duit simpanan bertahun-tahun boleh lesap dalam 5 minit. Korang pernah dapat mesej camni tak?
 9. *Duit*: Bayar kad kredit minimum je tiap bulan, rasa macam dah settle. Padahal baki tu jalan terus dengan interest dia. Korang bayar full ke minimum je?
@@ -71,7 +71,7 @@ Approved examples (manner only, never copy a line, image or opener):
 **Duit: car loan (provocative)**
 
 1. Sanggup berhutang kereta sembilan tahun, semata-mata nak impress orang kat traffic light yang tak kenal you pun. Hebat. / Simpanan? "Nanti la, bulan depan."
-2. Kalau esok kereta tu masuk workshop, you nak bayar pakai apa? Like kat IG? / Bayangkan minggu yang sama anak demam panas. You duduk dalam kereta cantik tu, kira duit syiling nak isi minyak. / Kalau ansuran sangkut berbulan-bulan, boleh jadi kereta kena tarik. Jiran yang dulu puji, mengintai dari tingkap.
+2. Kalau esok kereta tu masuk workshop, you nak bayar pakai apa? Like kat IG? / Bayangkan minggu yang sama anak demam panas. You duduk dalam kereta cantik tu, kira duit syiling nak isi minyak. / Kalau monthly sangkut berbulan-bulan, boleh jadi kereta kena tarik. Jiran yang dulu puji, mengintai dari tingkap.
 3. Loan lulus tak sama dengan mampu, bro. / Ya, penat kerja, teringin nak rasa satu benda best. Tapi ego tu you bayar tiap bulan tanpa gagal. Suruh simpan, terus takde duit. Pandai pulak pilih. / Malam gaji masuk, asingkan dulu sikit kat akaun lain. Baru bayar benda lain.
 4. Anak you takkan ingat sport rim you saiz berapa. Dia ingat mak ayah dia gaduh pasal duit. / Tabung tu untuk tayar pecah. Plan takaful untuk benda besar yang plan tu cover, macam sakit teruk. / Kalau nak tips2 duit boleh follow saya. Nak plan takaful dm je klik link kat bio. / Duit Je Bro
 
