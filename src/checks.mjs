@@ -111,10 +111,23 @@ function voiceProblem(posts) {
 // no keyword line, no link, no sign-off: the keyword invite goes in the bot's own reply under it.
 // Funny casual posts (3 a day since 24 Dec): shorter, no product word, "rider" is the delivery guy,
 // and in a punchline slot the post may end on the joke instead of a question.
-export function checkCasual(posts, thread = {}, { funny = false, punchline = false } = {}) {
+// Friend voice posts (style test, Arman 25 Dec): his own way of writing, warm and flowing, see knowledge/friend-voice.md.
+function friendProblems(t) {
+  const out = [];
+  if (/\bpun\b/i.test(t)) out.push('friend voice: "pun" - write "pon"');
+  if (/\bla\b/i.test(t)) out.push('friend voice: "la" - write "lah"');
+  if (/\b(aku|kau)\b/i.test(t)) out.push("friend voice: writer saya/sy, reader you/korang (no aku/kau)");
+  if (/\b(bodoh|bangang|tamak|pengecut|muka tebal|pandai betul|bijak betul|hebat betul)\b/i.test(t)) out.push(`friend voice: "${t.match(/\b(bodoh|bangang|tamak|pengecut|muka tebal|pandai betul|bijak betul|hebat betul)\b/i)[0]}" - no scolding or mocking`);
+  // One short opening line is fine; a stack of clipped lines is the slogan style he rejected.
+  const short = t.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter((s) => s && s.split(/\s+/).length <= 5);
+  if (short.length > 1) out.push(`friend voice: ${short.length} clipped lines (${short.slice(0, 3).join(" | ")}) - join them into one flowing sentence`);
+  return out;
+}
+
+export function checkCasual(posts, thread = {}, { funny = false, punchline = false, friend = false } = {}) {
   const { maxFigures = 2, signOff = "Duit Je Bro", casual = {} } = thread;
   const { maxEmojis = 2 } = casual;
-  const maxBytes = (funny && thread.funny?.maxBytes) || casual.maxBytes || 350;
+  const maxBytes = (funny && thread.funny?.maxBytes) || (friend && thread.friend?.maxBytes) || casual.maxBytes || 350;
   const problems = [];
   const say = (i, msg) => problems.push(`post ${i + 1}: ${msg}`);
   if (posts.length !== 1) problems.push(`a casual post is ONE post (got ${posts.length})`);
@@ -126,6 +139,7 @@ export function checkCasual(posts, thread = {}, { funny = false, punchline = fal
   const t = posts[0] || "";
   const lines = t.split("\n").map((l) => l.trim()).filter(Boolean);
   const last = lines[lines.length - 1] || "";
+  if (friend) problems.push(...friendProblems(t));
   if (funny && /\b(takaful|insurans?|insurance|medical card|hibah|sakit kritikal)\b/i.test(t)) problems.push("funny post is just a money joke: no takaful or product word");
   if (!(funny && punchline) && !/\?\s*(\p{Extended_Pictographic}\uFE0F?\s*)*$/u.test(last)) problems.push("casual post ends with a short question to the crowd (e.g. \"Macam mana korang survive eh?\")");
   if (lines.some((l) => l === signOff)) problems.push(`casual post has no sign-off ("${signOff}" is for story threads)`);
@@ -137,8 +151,8 @@ export function checkCasual(posts, thread = {}, { funny = false, punchline = fal
   return problems;
 }
 
-export function checkThread(posts, thread = {}, { style, funny, punchline } = {}) {
-  if (style === "casual") return checkCasual(posts, thread, { funny, punchline });
+export function checkThread(posts, thread = {}, { style, funny, punchline, friend } = {}) {
+  if (style === "casual") return checkCasual(posts, thread, { funny, punchline, friend });
   const {
     minPostsPerThread = 4, maxPostsPerThread = 5, maxFigures = 2, maxEmojisPerPost = 3,
     ctaLink = "duitjebro.com.my/?src=threads", signOff = "Duit Je Bro",

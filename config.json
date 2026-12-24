@@ -116,7 +116,22 @@
       "17:00",
       "18:00"
     ],
-    "funnyRetryMinutes": 30
+    "funnyRetryMinutes": 30,
+    "friend": {
+      "maxBytes": 420
+    },
+    "styleTest": {
+      "from": "2026-12-26",
+      "to": "2027-01-08",
+      "set": {
+        "friendSlots": ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "21:00"],
+        "funnySlots": ["08:00", "10:00", "14:00", "16:00", "18:00", "19:00"],
+        "punchlineSlots": ["10:00", "19:00"],
+        "storySlots": ["12:00", "20:00"],
+        "viralSlots": ["12:00", "20:00"],
+        "provocativeWindows": []
+      }
+    }
   },
   "sheet": {
     "id": "1v9ob-KNOLyxx7xV8NYyVqPgVlXBXSyhkGKnL4WlWkCs",

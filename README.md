@@ -2,6 +2,8 @@
 
 Posts 15 times a day (6 tight story threads of about 4 posts, 6 normal casual posts and 3 funny casual posts) and replies to comments, mentions and relevant public posts, 24/7, with no PC switched on.
 
+**Style test, 26 Dec 2026 to 8 Jan 2027:** 7 friend voice posts, 6 funny posts and 2 viral story threads a day (`thread.styleTest` in `config.json`). The normal mix comes back by itself on 9 Jan. To stop early, set `styleTest.to` to yesterday's date.
+
 ## How it fits together
 
 | Part | What | Cost |

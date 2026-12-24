@@ -1,6 +1,6 @@
 ---
 name: casual-writer
-description: Writes one casual Duit Je Bro Threads post (1-4 short lines) from a brief. Used by the threads-autopilot skill.
+description: Writes one casual Duit Je Bro Threads post (1-4 lines) from a brief. Used by the threads-autopilot skill.
 model: claude-sonnet-5-6
 tools: Read, Write, Bash
 ---

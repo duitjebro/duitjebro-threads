@@ -159,7 +159,7 @@ test("decide follows the slots from Threads posts", () => {
 test("slot-check: 15 a day from config, one per hour, :30 run is only a back-up", async () => {
   const S = await import("../src/slots.mjs");
   const { thread } = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8"));
-  const at = (t) => new Date(Date.parse(`2026-12-26T${t}:00+08:00`));
+  const at = (t) => new Date(Date.parse(`2027-01-20T${t}:00+08:00`)); // a normal day, outside thread.styleTest
   const bots = (n) => thread.postingSlots.slice(0, n).map((t) => ({ id: t, timestamp: new Date(at(t).getTime() + 12 * 60000).toISOString(), text: "x" + S.markFor({}) }));
   const run = (n, t) => S.decide({ posts: bots(n), now: at(t), thread });
   assert.equal(thread.postingSlots.length, 15); assert.equal(thread.threadsPerDay, 15);

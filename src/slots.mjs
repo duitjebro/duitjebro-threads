@@ -6,20 +6,23 @@
 //   U+2063 (invisible separator)            = bot thread
 //   + U+2064 (invisible plus)               = provocative hook
 //   + U+2062 (invisible times)              = single post
+//   + U+2061 (function application)         = friend voice (style test)
 // Readers see nothing; the API returns the characters in the post text.
 
 export const MARK = "⁣";
 const PROV = "⁤";
 const SINGLE = "⁢";
 
-export const markFor = ({ provocative = false, single = false } = {}) =>
-  MARK + (provocative ? PROV : "") + (single ? SINGLE : "");
+const FRIEND = "\u2061";
+
+export const markFor = ({ provocative = false, single = false, friend = false } = {}) =>
+  MARK + (provocative ? PROV : "") + (single ? SINGLE : "") + (friend ? FRIEND : "");
 
 export function readMark(text = "") {
   const i = text.lastIndexOf(MARK);
   if (i < 0) return null;
   const tail = text.slice(i + 1);
-  return { provocative: tail.includes(PROV), single: tail.includes(SINGLE) };
+  return { provocative: tail.includes(PROV), single: tail.includes(SINGLE), ...(tail.includes(FRIEND) ? { friend: true } : {}) };
 }
 
 const MYT_MS = 8 * 3600e3;
@@ -30,17 +33,26 @@ export function myt(date = new Date()) {
 const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
 /**
+ * Style test (Arman, 25 Dec 2026): between thread.styleTest.from and .to (Malaysia dates, both included)
+ * the settings in styleTest.set replace the normal ones. Outside those dates nothing changes.
+ */
+export function withStyleTest(thread = {}, date) {
+  const t = thread.styleTest;
+  return t?.from && t?.to && date >= t.from && date <= t.to ? { ...thread, ...t.set } : thread;
+}
+
+/**
  * Decide whether this run posts.
  * posts: root posts of @duit.jebro [{id, text, timestamp}] (newest first or any order)
  * legacyIds: ids of bot posts published before markers existed (counted as bot, normal, multi)
  */
 export function decide({ posts, now = new Date(), thread = {}, legacyIds = [] }) {
+  const today = myt(now);
   const {
     postingSlots = ["08:00", "12:30", "20:30"], threadsPerDay = 3, minMinutesBetweenThreads = 120,
     provocativeWindows = [], singlePostEvery = 2, viralSlot, storySlots, funnySlots = [], punchlineSlots = [],
-    protectionSlots, funnyRetryMinutes,
-  } = thread;
-  const today = myt(now);
+    protectionSlots, funnyRetryMinutes, viralSlots = viralSlot ? [viralSlot] : [], friendSlots = [],
+  } = withStyleTest(thread, today.date);
   const nowMin = minutes(today.time);
   const mine = posts
     .filter((p) => p.timestamp && myt(new Date(p.timestamp)).date === today.date)
@@ -71,10 +83,12 @@ export function decide({ posts, now = new Date(), thread = {}, legacyIds = [] })
     // normal casual post, so a joke that fails review never holds up the posts behind it.
     const funnySlot = style === "casual" && funnySlots.includes(slot);
     const funny = funnySlot && !(funnyRetryMinutes && nowMin - minutes(slot) >= funnyRetryMinutes);
+    // Friend voice (style test). While friend slots exist, a funny slot whose joke failed also becomes one.
+    const friend = style === "casual" && !funny && (friendSlots.includes(slot) || (funnySlot && friendSlots.length > 0));
     return {
-      ...base, post: true, slot, style, funny, punchline: funny && punchlineSlots.includes(slot),
+      ...base, post: true, slot, style, ...(friend ? { friend } : {}), funny, punchline: funny && punchlineSlots.includes(slot),
       provocative: style === "story" && provocativeWindows.includes(slot),
-      viral: style === "story" && slot === viralSlot,
+      viral: style === "story" && viralSlots.includes(slot),
       single: style === "casual",
       ...(Array.isArray(protectionSlots) ? { pillar: protectionSlots.includes(slot) ? "protection" : "money" } : {}),
       late: nowMin - minutes(slot) > 45,
