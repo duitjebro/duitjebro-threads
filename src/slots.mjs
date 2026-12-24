@@ -38,6 +38,7 @@ export function decide({ posts, now = new Date(), thread = {}, legacyIds = [] })
   const {
     postingSlots = ["08:00", "12:30", "20:30"], threadsPerDay = 3, minMinutesBetweenThreads = 120,
     provocativeWindows = [], singlePostEvery = 2, viralSlot, storySlots, funnySlots = [], punchlineSlots = [],
+    protectionSlots, funnyRetryMinutes,
   } = thread;
   const today = myt(now);
   const nowMin = minutes(today.time);
@@ -65,13 +66,17 @@ export function decide({ posts, now = new Date(), thread = {}, legacyIds = [] })
   // Story vs casual (Arman, 21 Dec): slots in storySlots get a 4-5 post story thread, all others one casual post.
   if (Array.isArray(storySlots)) {
     const style = storySlots.includes(slot) ? "story" : "casual";
-    // Funny casual posts (Arman, 22 Dec): 11 of the 21; punchline = may end on the joke, no question needed.
-    const funny = style === "casual" && funnySlots.includes(slot);
+    // Funny casual posts: punchline = may end on the joke, no question needed.
+    // A funny slot gets one funny try (Arman, 24 Dec): once funnyRetryMinutes have passed it becomes a
+    // normal casual post, so a joke that fails review never holds up the posts behind it.
+    const funnySlot = style === "casual" && funnySlots.includes(slot);
+    const funny = funnySlot && !(funnyRetryMinutes && nowMin - minutes(slot) >= funnyRetryMinutes);
     return {
       ...base, post: true, slot, style, funny, punchline: funny && punchlineSlots.includes(slot),
       provocative: style === "story" && provocativeWindows.includes(slot),
       viral: style === "story" && slot === viralSlot,
       single: style === "casual",
+      ...(Array.isArray(protectionSlots) ? { pillar: protectionSlots.includes(slot) ? "protection" : "money" } : {}),
       late: nowMin - minutes(slot) > 45,
     };
   }

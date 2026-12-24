@@ -105,10 +105,10 @@ function voiceProblem(posts) {
   return null;
 }
 
-// Casual post (Arman, 21 Dec: 21 of 30 a day). One short post that sounds like a real person on
+// Casual post (Arman, 21 Dec: 9 of 15 a day since 24 Dec). One short post that sounds like a real person on
 // Threads, spoken as the agent who knows, ending with a short question to the crowd. No follow line,
 // no keyword line, no link, no sign-off: the keyword invite goes in the bot's own reply under it.
-// Funny casual posts (Arman, 22 Dec: 11 of the 21): shorter, no product word, "rider" is the delivery guy,
+// Funny casual posts (3 a day since 24 Dec): shorter, no product word, "rider" is the delivery guy,
 // and in a punchline slot the post may end on the joke instead of a question.
 export function checkCasual(posts, thread = {}, { funny = false, punchline = false } = {}) {
   const { maxFigures = 2, signOff = "Duit Je Bro", casual = {} } = thread;

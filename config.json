@@ -4,8 +4,8 @@
   "thread": {
     "minPostsPerThread": 4,
     "maxPostsPerThread": 5,
-    "threadsPerDay": 30,
-    "maxPostsPerDay": 150,
+    "threadsPerDay": 15,
+    "maxPostsPerDay": 75,
     "minMinutesBetweenThreads": 20,
     "maxReviews": 2,
     "maxFigures": 2,
@@ -30,35 +30,20 @@
     },
     "postingSlots": [
       "07:00",
-      "07:30",
       "08:00",
-      "08:30",
       "09:00",
-      "09:30",
       "10:00",
-      "10:30",
       "11:00",
-      "11:30",
       "12:00",
-      "12:30",
       "13:00",
-      "13:30",
       "14:00",
-      "14:30",
       "15:00",
-      "15:30",
       "16:00",
-      "16:30",
       "17:00",
-      "17:30",
       "18:00",
-      "18:30",
       "19:00",
-      "19:30",
       "20:00",
-      "20:30",
-      "21:00",
-      "21:30"
+      "21:00"
     ],
     "formats": [
       "Story",
@@ -72,16 +57,13 @@
     "legacyBotPostIds": [
       "18103427195396637"
     ],
-    "viralSlot": "12:30",
+    "viralSlot": "12:00",
     "storySlots": [
       "08:00",
-      "09:30",
       "11:00",
-      "12:30",
+      "12:00",
       "14:00",
-      "15:30",
       "17:00",
-      "18:30",
       "20:00"
     ],
     "dmLine": "Kalau nak tips2 duit boleh follow saya. Nak {product} dm je klik link kat bio.",
@@ -116,27 +98,25 @@
       "memang best..... tapi"
     ],
     "funnySlots": [
-      "07:00",
-      "08:30",
-      "10:00",
-      "11:30",
-      "13:00",
-      "14:30",
-      "16:00",
-      "17:30",
-      "19:00",
-      "20:30",
-      "21:30"
+      "09:00",
+      "15:00",
+      "19:00"
     ],
     "punchlineSlots": [
-      "08:30",
-      "13:00",
-      "17:30",
-      "21:30"
+      "19:00"
     ],
     "funny": {
       "maxBytes": 250
-    }
+    },
+    "protectionSlots": [
+      "07:00",
+      "08:00",
+      "12:00",
+      "13:00",
+      "17:00",
+      "18:00"
+    ],
+    "funnyRetryMinutes": 30
   },
   "sheet": {
     "id": "1v9ob-KNOLyxx7xV8NYyVqPgVlXBXSyhkGKnL4WlWkCs",

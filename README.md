@@ -1,6 +1,6 @@
 # Duit Je Bro Threads Autopilot
 
-Posts 30 times a day (21 casual posts and 9 tight story threads of about 4 posts) and replies to comments, mentions and relevant public posts, 24/7, with no PC switched on.
+Posts 15 times a day (6 tight story threads of about 4 posts, 6 normal casual posts and 3 funny casual posts) and replies to comments, mentions and relevant public posts, 24/7, with no PC switched on.
 
 ## How it fits together
 
@@ -55,8 +55,8 @@ At claude.ai/code/routines, create three tasks, each with repo `duitjebro-thread
 
 | Task | Prompt file | Schedule (cron, UTC) | Malaysia time |
 |---|---|---|---|
-| DJB thread | `routines/daily-thread.md` (slot protection) | `0 23,0-13 * * *` | every hour at :00, 7am to 9pm (15 threads) |
-| DJB thread B | `routines/daily-thread.md` (slot money) | `30 23,0-13 * * *` | every hour at :30, 7:30am to 9:30pm (15 threads); together 30 threads x 4-5 posts = up to 150 posts |
+| DJB thread | `routines/daily-thread.md` (slot protection) | `0 23,0-13 * * *` | every hour at :00, 7am to 9pm: one thread per hourly slot (15 a day) |
+| DJB thread B | `routines/daily-thread.md` (slot money) | `30 23,0-13 * * *` | every hour at :30, 7:30am to 9:30pm: back-up, posts only when the hour's slot is still empty |
 | DJB engage | `routines/engage.md` | `0 0,3,6,9,12,15 * * *` | 8am, 11am, 2pm, 5pm, 8pm, 11pm |
 | DJB weekly report | `routines/weekly-report.md` | `0 2 * * 0` | Sunday 10am |
 | DJB join conversations | `routines/join-conversations.md` | `15 * * * *` | every hour at :15, about 4-5 comments each (100 a day) |

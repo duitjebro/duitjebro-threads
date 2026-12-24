@@ -143,31 +143,33 @@ test("decide follows the slots from Threads posts", () => {
   assert.equal(d.post, false); assert.equal(d.postedToday, 1);
 });
 
-test("slot-check: 30 a day from config uses the fixed viral slot", async () => {
+test("slot-check: 15 a day from config, one per hour, :30 run is only a back-up", async () => {
   const S = await import("../src/slots.mjs");
   const { thread } = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8"));
-  const at = (myt) => new Date(Date.parse(myt.replace(" ", "T") + ":00+08:00"));
-  const bots = (times) => times.map((t, i) => ({ id: t, timestamp: at("2026-12-20 " + t).toISOString(), text: "x" + S.markFor({ single: i % 2 === 1 }) }));
-  const done = [];
-  for (let h = 7; h < 12; h++) for (const m of ["05", "35"]) done.push(`${String(h).padStart(2, "0")}:${m}`);
-  done.push("12:05");
-  // 12:33: 11 done (07:00-12:00), slot 12:30 is viral
-  let d = S.decide({ posts: bots(done), now: at("2026-12-20 12:33"), thread });
-  assert.equal(d.post, true); assert.equal(d.slot, "12:30"); assert.equal(d.viral, true);
-  assert.equal(d.style, "story");
-  // 07:03: first slot is casual, not viral, not provocative
-  d = S.decide({ posts: [], now: at("2026-12-20 07:03"), thread });
-  assert.equal(d.post, true); assert.equal(d.slot, "07:00"); assert.equal(d.style, "casual"); assert.equal(d.single, true);
-  assert.equal(d.viral, false); assert.equal(d.provocative, false);
-  // 08:05: story slot with a provocative hook
-  d = S.decide({ posts: bots(["07:05", "07:35"]), now: at("2026-12-20 08:05"), thread });
-  assert.equal(d.slot, "08:00"); assert.equal(d.style, "story"); assert.equal(d.provocative, true); assert.equal(d.single, false);
-  // 30 slots: 21 casual, 9 story
-  const story = thread.postingSlots.filter((s) => thread.storySlots.includes(s)).length;
-  assert.equal(thread.postingSlots.length - story, 21); assert.equal(story, 9);
-  // 07:20: a thread 15 min ago blocks (min 20)
-  d = S.decide({ posts: bots(["07:05"]), now: at("2026-12-20 07:20"), thread });
-  assert.equal(d.post, false);
+  const at = (t) => new Date(Date.parse(`2026-12-26T${t}:00+08:00`));
+  const bots = (n) => thread.postingSlots.slice(0, n).map((t) => ({ id: t, timestamp: new Date(at(t).getTime() + 12 * 60000).toISOString(), text: "x" + S.markFor({}) }));
+  const run = (n, t) => S.decide({ posts: bots(n), now: at(t), thread });
+  assert.equal(thread.postingSlots.length, 15); assert.equal(thread.threadsPerDay, 15);
+  const seen = thread.postingSlots.map((slot, n) => run(n, slot.replace(":00", ":08")));
+  assert.ok(seen.every((d, n) => d.post && d.slot === thread.postingSlots[n]));
+  const stories = seen.filter((d) => d.style === "story");
+  assert.equal(stories.length, 6); assert.equal(seen.filter((d) => d.funny).length, 3);
+  assert.equal(stories.filter((d) => d.provocative).length, 5);
+  assert.deepEqual(seen.filter((d) => d.viral).map((d) => d.slot), ["12:00"]);
+  // protection and money are even, funny posts aside
+  const rest = seen.filter((d) => !d.funny);
+  assert.equal(rest.filter((d) => d.pillar === "protection").length, 6);
+  assert.equal(rest.filter((d) => d.pillar === "money").length, 6);
+  // the :30 run skips when the hour is filled, and nothing goes out after the 15th
+  assert.equal(run(1, "07:33").post, false); assert.equal(run(15, "21:33").post, false);
+  // a slot missed at :00 is picked up at :30
+  assert.equal(run(1, "08:33").slot, "08:00");
+  // a failed joke becomes a normal casual post at :30 and never blocks the next slot
+  assert.equal(run(2, "09:08").funny, true);
+  const retry = run(2, "09:33");
+  assert.equal(retry.post, true); assert.equal(retry.slot, "09:00"); assert.equal(retry.style, "casual");
+  assert.equal(retry.funny, false); assert.equal(retry.punchline, false);
+  assert.equal(run(3, "10:08").slot, "10:00");
 });
 
 test("casual posts: one short post ending in a question, no CTA or sign-off", () => {
@@ -184,12 +186,12 @@ test("casual posts: one short post ending in a question, no CTA or sign-off", ()
   assert.match(checkThread([ok, ok], cfg, { style: "casual" }).join(), /ONE post/);
 });
 
-test("funny casual posts: 11 of 21, product-free, may end on the joke only in a punchline slot", async () => {
+test("funny casual posts: 3 of 9, product-free, may end on the joke only in a punchline slot", async () => {
   const S = await import("../src/slots.mjs");
   const cfg = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8")).thread;
   const casual = cfg.postingSlots.filter((s) => !cfg.storySlots.includes(s));
-  assert.equal(cfg.funnySlots.length, 11); assert.ok(cfg.funnySlots.every((s) => casual.includes(s)));
-  assert.equal(cfg.punchlineSlots.length, 4); assert.ok(cfg.punchlineSlots.every((s) => cfg.funnySlots.includes(s)));
+  assert.equal(cfg.funnySlots.length, 3); assert.ok(cfg.funnySlots.every((s) => casual.includes(s)));
+  assert.equal(cfg.punchlineSlots.length, 1); assert.ok(cfg.punchlineSlots.every((s) => cfg.funnySlots.includes(s)));
   const at = (t) => new Date(Date.parse(`2026-12-23T${t}:00+08:00`));
   const seen = cfg.postingSlots.map((slot, n) => {
     const posts = cfg.postingSlots.slice(0, n).map((t) => ({ id: t, timestamp: at(t).toISOString(), text: "x" + S.markFor({}) }));
