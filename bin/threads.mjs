@@ -13,7 +13,8 @@
 //   node bin/threads.mjs mentions [limit]
 //   node bin/threads.mjs search "<keyword>" [limit]
 //   node bin/threads.mjs author-check <username>      (their posts mentioning takaful/insurance/agent)
-//   node bin/threads.mjs reply <id> "<text>"
+//   node bin/threads.mjs reply <id> "<text>"            (only under our own post, e.g. the keyword reply)
+//   node bin/threads.mjs reply-own <commentId> "<text>" [--dry]   (answer a comment under our own post, limits checked in code)
 //   node bin/threads.mjs hide <replyId>
 //   node bin/threads.mjs post <mediaId>              (one post: text, permalink, time)
 //   node bin/threads.mjs insights <mediaId>
@@ -22,6 +23,7 @@ import { readFileSync } from "node:fs";
 import * as T from "../src/threads.mjs";
 import { checkThread, figures } from "../src/checks.mjs";
 import { decide, markFor, myt } from "../src/slots.mjs";
+import { ownReplyProblems, repliesToOthersToday } from "../src/own-replies.mjs";
 
 const [cmd, a, b] = process.argv.slice(2);
 const out = (x) => console.log(JSON.stringify(x, null, 2));
@@ -31,6 +33,8 @@ const readThread = (file) => {
   if (!Array.isArray(posts) || !posts.length) throw new Error(`${file} needs {"posts": [...]}`);
   return posts;
 };
+
+const readConfig = () => JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8"));
 
 // Thread settings (post count, figure and emoji caps, CTA link) for check-thread.
 const threadConfig = () => {
@@ -91,7 +95,31 @@ const commands = {
     }
     return { username: a, postsMatching: hits.length, samples: hits.slice(0, 8) };
   },
-  reply: () => T.reply(a, b),
+  // Plain reply: only to our own posts, so nothing can reach strangers while engage.mode is not "auto".
+  reply: async () => {
+    const { account, engage = {} } = readConfig();
+    if (engage.mode !== "auto") {
+      const target = await T.getPost(a);
+      if (target.username !== account) throw new Error(`Not sent: ${a} is by @${target.username}. Use reply-own for comments under our posts; draft everything else.`);
+    }
+    return T.reply(a, b);
+  },
+  "reply-own": async () => {
+    const { account, engage } = readConfig();
+    const [posts, replies, comment, kids] = await Promise.all([T.myPosts({ limit: 100 }), T.myReplies({ limit: 100 }), T.getReply(a), T.replies(a)]);
+    const mine = replies.data || [];
+    // If the oldest of 100 is still from today, the day's count is incomplete: do not guess.
+    if (mine.length >= 100 && myt(new Date(mine.at(-1).timestamp)).date === myt().date) throw new Error("Not sent: cannot count all of today's replies");
+    const rootIds = (posts.data || []).filter((p) => !p.is_reply).map((p) => p.id);
+    const sent = repliesToOthersToday({ mine, rootIds });
+    // A comment can be deleted after we answered it, so a failed lookup is not an error.
+    const names = await Promise.all(sent.map((r) => T.getPost(r.replied_to.id).then((p) => p.username, () => null)));
+    const sentToPerson = names.filter((n) => n === comment.username).length;
+    const problems = ownReplyProblems({ comment, text: b, children: kids.data || [], rootIds, sentToday: sent.length, sentToPerson, account, engage });
+    const info = { to: comment.username, sentToday: sent.length, problems };
+    if (problems.length || process.argv.includes("--dry")) return { sent: false, ...info };
+    return { sent: true, ...info, ...(await T.reply(a, b)) };
+  },
   hide: () => T.hideReply(a, true),
   post: () => T.getPost(a),
   insights: () => T.insights(a),

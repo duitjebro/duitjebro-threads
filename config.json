@@ -185,7 +185,9 @@
       "wasiat",
       "faraid"
     ],
-    "mode": "draft",
+    "mode": "own-posts",
+    "maxOwnRepliesPerDay": 10,
+    "maxCommentAgeHours": 48,
     "draftTab": "Reply Drafts"
   }
 }

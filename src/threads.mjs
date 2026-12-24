@@ -128,6 +128,9 @@ export const conversation =(mediaId, { limit = 100 } = {}) =>
 export const replies = (mediaId, { limit = 100 } = {}) =>
   call("GET", `${mediaId}/replies`, { fields: REPLY_FIELDS, reverse: false, limit });
 
+// One comment with the post it sits under.
+export const getReply = (id) => call("GET", id, { fields: REPLY_FIELDS });
+
 export const mentions = ({ limit = 25 } = {}) =>
   call("GET", "me/mentions", { fields: "id,text,username,timestamp,permalink,has_replies", limit });
 

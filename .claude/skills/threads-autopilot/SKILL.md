@@ -87,12 +87,22 @@ Two routines share the day (Arman, 24 Dec 2026: 15 threads a day, one per hourly
 
 ## Job 2: engage (replies, mentions, joining conversations)
 
-**DRAFT MODE (Arman, 9 Dec 2026, after Meta restricted the business for "automations that mimic human activity"). This overrides every other line of Job 2 and any run prompt that says "answer" or "reply": here, answering means WRITING A DRAFT. Never run `node bin/threads.mjs reply`, and never publish anything in Job 2.** Do everything below exactly as before (find the comments, replies and mentions, choose the reply, follow every Reply rule, keyword-lead first), but instead of posting, append ONE row per reply to the `Reply Drafts` tab (`config.json` → `engage.draftTab`) with `append_values` to `'Reply Drafts'!A1`, all 9 cells in order:
+**OWN-POSTS MODE (Arman, 24 Dec 2026, a trial; replaces the full draft mode of 9 Dec that followed Meta's restriction for "automations that mimic human activity"). This overrides every other line of Job 2 and any run prompt.** It applies while `engage.mode` is `own-posts`. If the mode is `draft`, send nothing and draft everything.
+
+**Send by yourself:** answers to comments under OUR OWN posts, only with `node bin/threads.mjs reply-own <commentId> "<reply>"`. The code checks the limits (our own post, 10 a day, 2 per person, 48 hours old at most, not already answered, no ads, no emoji). If it returns `"sent": false`, do not try another way: skip it, or draft it when a real person is waiting. Never use plain `reply` for a comment. Before sending, read `'Reply Drafts'!G2:G3000`: skip any id already there. After sending, log a `Bot Log` row (`comment` or `keyword-lead`).
+
+**Draft only, never send:** replies on other people's threads (step 1b), mentions (step 2), and any comment under our post about illness, death, a claim, a complaint, someone's own policy, or anything you are unsure of.
+
+**No reply at all:** ads, loan offers, other agents selling, spam. Hide clear spam as before.
+
+**Tone:** Arman wants engagement and trust first. Answer the person, then ask one light question. No link and no pitch unless they ask for a quote, ask how to get help, or comment a keyword.
+
+**How to draft.** Follow every Reply rule below, but instead of posting, append ONE row per drafted reply to the `Reply Drafts` tab (`config.json` → `engage.draftTab`) with `append_values` to `'Reply Drafts'!A1`, all 9 cells in order:
 `[timestamp "YYYY-MM-DD HH:mm MYT", type (keyword-lead / comment / reply-on-others / mention / praise), username, their comment text, the draft reply exactly as Arman should paste it, permalink of THEIR comment, the id to reply to, "To send", notes (keyword or short context)]`.
 - Before drafting, read `'Reply Drafts'!G2:G3000` and skip any id already there (whatever its Status), and skip any comment that already has a reply from us on Threads (Arman sent it). Never draft twice for one id.
 - Keyword leads go in first, so Arman sees them at the top of the new rows.
 - `hide <replyId>` is still allowed for clear spam, scams and impersonation (moderation, not a reply); log those in Bot Log as before.
-- At the end, append ONE Bot Log row: type `engage-drafts`, Notes = counts (keyword leads, comments, mentions, hidden, skipped). Finish with the same one-line summary, saying "drafted" instead of "replied".
+- At the end, append ONE Bot Log row: type `engage`, Notes = counts (sent, drafted, hidden, skipped). Finish with the same one-line summary.
 
 Run order, stop when `engage.maxRepliesPerRun` is reached:
 1. **Comments on our posts: answer EVERY one**, short ones included. `my-posts 25`, then `conversation <rootId>` for root posts from the last 7 days. Reply to each comment that has no reply from us yet (`is_reply_owned_by_me` false on every reply to it). Comments on our own threads come first and are not limited by `maxRepliesPerRun`; only stop for Meta's quota.

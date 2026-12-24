@@ -251,4 +251,28 @@ test("topic tag goes on the root post only", async () => {
   assert.equal(creates[1].params.topic_tag, undefined);
 });
 
+test("automatic replies: only comments under our own posts, within the limits (Arman, 24 Dec)", async () => {
+  const { ownReplyProblems, repliesToOthersToday } = await import("../src/own-replies.mjs");
+  const now = new Date("2026-12-24T12:00:00Z");
+  const engage = { mode: "own-posts", maxOwnRepliesPerDay: 10, maxRepliesPerPersonPerDay: 2, maxCommentAgeHours: 48 };
+  const comment = { username: "ali", text: "Betul tu, aku pon sama", timestamp: "2026-12-24T10:00:00Z", root_post: { id: "R1" } };
+  const base = { comment, text: "Sama la kita, berapa lama dah camtu?", rootIds: ["R1"], sentToday: 0, account: "duit.jebro", engage, now };
+  const bad = (o) => ownReplyProblems({ ...base, ...o }).join("; ");
+  assert.equal(bad({}), "");
+  assert.match(bad({ engage: { ...engage, mode: "draft" } }), /are off/);
+  assert.match(bad({ comment: { ...comment, root_post: { id: "X" } } }), /own recent posts/);
+  assert.match(bad({ comment: { ...comment, root_post: undefined } }), /own recent posts/);
+  assert.match(bad({ comment: { ...comment, username: "duit.jebro" } }), /our own post/);
+  assert.match(bad({ comment: { ...comment, text: "Pinjaman berlesen: https://nimb.my/x ad" } }), /ad/);
+  assert.match(bad({ comment: { ...comment, timestamp: "2026-12-21T10:00:00Z" } }), /older/);
+  assert.match(bad({ children: [{ username: "duit.jebro" }] }), /already answered/);
+  assert.match(bad({ sentToday: 10 }), /max 10/);
+  assert.match(bad({ sentToPerson: 2 }), /max 2/);
+  assert.match(bad({ text: "Terima kasih 🙏" }), /emoji/);
+  // Chains and keyword replies answer ourselves; yesterday and strangers' threads do not count either.
+  const r = (id, to, root, timestamp = "2026-12-24T09:00:00Z") => ({ id, timestamp, replied_to: { id: to }, root_post: { id: root } });
+  const mine = [r("a", "R1", "R1"), r("b", "a", "R1"), r("c", "C1", "R1"), r("d", "C2", "OTHER"), r("e", "C3", "R1", "2026-12-23T09:00:00Z")];
+  assert.deepEqual(repliesToOthersToday({ mine, rootIds: ["R1"], now }).map((x) => x.id), ["c"]);
+});
+
 test.after(() => server.close());
