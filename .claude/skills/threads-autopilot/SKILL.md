@@ -1,6 +1,6 @@
 ---
 name: threads-autopilot
-description: Duit Je Bro Threads autopilot. Writes, checks and publishes threads, replies to comments and mentions, comments on strangers' takaful posts (Etiqa, hibah first) and reports weekly, fully automatically within hard safety limits. Use for any scheduled run that says "thread", "engage", "join conversations" or "weekly report".
+description: Duit Je Bro Threads autopilot. Writes, checks and publishes threads, replies to comments and mentions, answers a few strangers a day who ask about takaful and reports weekly, fully automatically within hard safety limits. Use for any scheduled run that says "thread", "engage", "join conversations" or "weekly report".
 ---
 
 # Duit Je Bro Threads Autopilot
@@ -24,7 +24,7 @@ If the DNA outline or the sheet cannot be read, do not post: write one `Bot Log`
 - **Scolding voice (Arman, 17 Dec 2026).** Every thread scolds bad money management with contempt: blunt, mocking, no sugar-coating. Aimed at money habits and choices (family and people without takaful included), never at race, religion, royalty, health, or a person or named account. The reviewer never takes points off for it.
 - **One voice per thread (Arman, 17 Nov 2026).** Either the default, writer "saya" and reader "you"/"korang" (e.g. "Gaji you RM3,000...", "Follow saya untuk tip duit macam ni"), or writer "aku" and reader "kau"/"korang" (e.g. "Gaji kau RM3,000...", "Follow aku untuk..."). Never "kitorang" or "kami". Never mix the two sets in one thread or one reply (no "kau" with "you", no "aku" with "saya"); check-thread blocks a mix.
 - **Threads (Job 1) and replies under our own posts (Job 2) never name Etiqa or any operator, brand or plan.** They are general awareness of protection and money management. Exception: a commenter under our own post who asks for a quote or which company gets the Job 4 treatment.
-- **Comments on strangers' posts (Job 4) always name Etiqa**: Arman decided this on 2026-11-15. Never name or put down any other operator or agent.
+- **Replies on strangers' posts (Job 4): help first (Arman, 24 Dec 2026).** Say Arman is an Etiqa agent whenever the reply touches takaful, in fresh words each time. Never name or put down any other operator or agent.
 - **No emoji anywhere (Arman, 24 Dec 2026):** none in stories, casual posts, funny posts, keyword replies, reply drafts or comments. This wins over every other source that allows or shows them (Content DNA, thread-writer skill, scoring parameters, dna-digest, old posts in the ledger). `check-thread` fails any post with one; for a reply or draft, check it yourself.
 - Manglish, bahasa pasar, kawan-at-mamak, short stacked lines. Everything else in the thread-writer Style section stays (kalau scenario openers, CAPS optional and only on 1-3 truly impactful words, never on a normal noun like "autism", no emojis, plain words, every number says what it counts, no disclaimers in the copy, "caruman" not "premium").
 
@@ -108,7 +108,7 @@ Run order, stop when `engage.maxRepliesPerRun` is reached:
 1. **Comments on our posts: answer EVERY one**, short ones included. `my-posts 25`, then `conversation <rootId>` for root posts from the last 7 days. Reply to each comment that has no reply from us yet (`is_reply_owned_by_me` false on every reply to it). Comments on our own threads come first and are not limited by `maxRepliesPerRun`; only stop for Meta's quota.
 1b. **Replies to our replies on other people's threads: answer every one.** `my-replies 50`; for each of ours from the last 7 days with `has_replies` true, `replies <ourReplyId>` and answer anyone who replied to us and has no answer from us yet. Same priority as step 1.
 2. **Mentions.** `mentions 25`; reply to new ones (not already answered: check `conversation` of that post).
-Strangers' posts are NOT handled here; they belong to Job 4, which runs every hour.
+Strangers' posts are NOT handled here; they belong to Job 4.
 
 Before each reply, check `Bot Log` so we never reply twice to the same id and never more than `maxRepliesPerPersonPerDay` times to one username.
 
@@ -140,44 +140,31 @@ Always reply, warm and short (1-2 lines, no emoji), and usually add one small ho
 - Unsure if a reply is safe? Skip it and log `skipped` with the reason.
 - After replying, append a `Bot Log` row per action: timestamp, type (`comment` / `mention` / `stranger` / `hidden` / `skipped`), target id, username, our reply text, permalink.
 
-## Job 4: join strangers' conversations (runs every hour, 24 a day)
-Goal: 100 comments a day on other people's posts, spread evenly, finding people who want takaful and starting a conversation that leads to Etiqa, hibah first.
+## Job 4: join strangers' conversations (at most 3 runs a day)
+**Switched off until Meta approves the app and Arman says to turn it on.** While `engage.joinOthersPosts` is false, stop here with one line and send nothing. Never change that setting yourself.
 
-**How many this run:** count today's (Malaysia date) `stranger` rows in `Bot Log` = done. Target this run = ceil((`maxStrangerRepliesPerDay` − done) ÷ runs left today including this one), never more than `maxStrangerRepliesPerRun`. If done ≥ `maxStrangerRepliesPerDay`, stop.
+**Why it is small (Arman, 24 Dec 2026: "make it safer").** Meta restricted the business on 19 Nov 2026 for automation. The old plan (100 a day, the same intro and link in every comment) looked like spam. Goal now: a few useful answers to people who asked. Zero replies is a good run when nobody fits. Never hunt for a target number.
 
-**Find posts.** `search "<keyword>" 25` (RECENT). Use all of `intentKeywords` first, rotating so each run tries 4-6 of them, then `keywords` if more are needed. Keep posts from the last `lookbackHours` that are not by us, not already in `Bot Log`, and not by a username already commented on `maxRepliesPerPersonPerDay` times today. Never comment twice on one post.
+**Limits, checked in code by `reply-stranger`:** 5 a day, 2 an hour, 5 minutes apart, 9am to 10pm Malaysia time, one per post, never the same person twice in recent replies, posts from the last `lookbackHours` only, no link, no emoji, no repeated line. If it returns `"sent": false`, skip that post or fix the wording once. Never use another command or a browser to get around it.
 
-**Priority order (pick from the top):**
-1. Asks for a quotation, "takaful/insurans mana bagus", a recommendation, or an agent.
-2. Hibah, faraid, penama, harta pusaka, family left with nothing.
-3. Medical card, hospital bills, claims.
-4. Critical illness: cancer, stroke, income stopping when sick.
-5. General money pain that touches protection (savings wiped out, debt after illness).
+**Find posts.** `search "<keyword>" 25` (RECENT) with 4-6 of `intentKeywords`, rotating. Reply only when the person is **clearly asking** for something: a quotation, "takaful/insurans mana bagus", an agent, how a medical card or hibah works. Someone who only mentions money, salary, KWSP or a hospital bill did not ask: skip. Unsure = skip.
 
-**Malaysia only.** The API gives no country, so judge from the post: comment only when it is clearly Malaysian (Malay or Manglish, RM amounts, KWSP/EPF, PTPTN, Malaysian places, banks or hospitals, "lah/kot/tak/korang"). Skip when it is clearly from elsewhere: Indonesian ("asuransi", "gimana", "banget", "BPJS", Rp), Singapore (S$, SGD, CPF, MediShield, HDB), Brunei, Philippines, or any other country's money, places or schemes. Unsure = skip.
+**Malaysia only.** The API gives no country, so judge from the post (Malay or Manglish, RM, KWSP/EPF, Malaysian places, banks or hospitals). Skip Indonesian ("asuransi", "gimana", "banget", "BPJS", Rp), Singapore (S$, CPF, MediShield, HDB), Brunei and anywhere else. Unsure = skip.
 
-**Skip sellers.** Before commenting, run `node bin/threads.mjs author-check <username>`. If any sample shows them selling or promoting takaful or insurance (agent, ejen, "PM saya", quotation offers, product promos, "DM for quote", any operator's name used to sell), skip that account for good and log it as `skipped` with Notes `seller`. A normal person who only asked a question about takaful is fine. Check `Bot Log` first: a username already logged as `seller` is skipped without a new check.
+**Skip sellers.** Run `node bin/threads.mjs author-check <username>` first. If any sample shows them selling or promoting takaful or insurance, skip that account for good and log it as `skipped` with Notes `seller`. Check `Bot Log` first: a username already logged as `seller` needs no new check.
 
-**Skip:** posts by other agents or operators selling, news and corporate accounts, minors, grief, tragedy, a death that just happened, politics, religion debates, anything angry, and posts that only joke.
+**Skip:** posts by agents, news and corporate accounts, minors, illness happening now, grief, death, politics, religion debates, anything angry, jokes, and posts where another agent is already helping.
 
-**Language:** answer in the post's language. A post written in proper English gets a reply in natural, proper English (no Manglish). A Malay or Manglish post gets Manglish, bahasa pasar.
+**How to write each reply** (1-3 short lines, no emoji, saya + you/korang):
+1. Answer their actual question first with one useful general point.
+2. Say who is talking whenever takaful, insurance, medical card, hibah or critical illness comes up, in fresh words that fit the sentence ("saya agent Etiqa, so ambil pandangan saya dengan tu la", "I'm an Etiqa agent, just so you know"). Never hide it, and never paste one fixed intro.
+3. Stop there, or ask one light question about their situation. **No link, no "isi form", no "DM saya".** If they answer and ask for a quote or how to get help, Job 2 handles it.
+- Match their language: proper English gets proper English, Malay or Manglish gets Manglish.
+- No prices or caruman figures, no promise a claim will be paid, no returns talk, no product names or features, never ask for IC, medical details or phone number in public. Mention the key limit if a product detail is given (e.g. waiting period).
 
-**How to write each comment** (1-3 short lines, no emoji, korang/you, never aku/kau):
-- Open with ONE question about their actual problem, using a detail from their post: who it is for, what they already have, what they're worried about. e.g. "Untuk family ke diri sendiri? Dah ada medical card company tak?"
-- Introduce Arman by name with his role in every comment (Arman, 18 Nov): "Saya Arman, Etiqa Agent" / "Hi, saya Arman, Etiqa Agent" / "I'm Arman, an Etiqa Agent" (no registration number).
-- Casual, not formal (Arman, 18 Nov): ask the way a friend would, e.g. "Umur you berapa ya?", "Dah ada cover dari company ke belum?". Never stiff phrasing like "dalam lingkungan umur berapa", "boleh saya ketahui", "untuk makluman". Just say we have it ("Etiqa ada hibah untuk case macam ni", "Etiqa has medical card plans for this"); never give product names, features or figures. Bring up hibah when it fits the post; otherwise medical card or critical illness, matching their worry.
-- **Every comment ends with a CTA** (Arman, 2026-11-15): one short invite line, then the link alone on its own line: `duitjebro.netlify.app/?src=threads`. Write the invite fresh each time, in the post's language, fitted to their problem, in the style of "Kalau nak tahu apa yang penting untuk you, boleh isi form ni". Other examples to vary from (never copy the same line twice in a day):
-  - "Nak tahu cover apa yang sesuai untuk family you? Isi form ni, 30 saat je."
-  - "Kalau nak saya tengok apa yang kurang, boleh isi form ni."
-  - "Nak tahu berapa hibah yang patut untuk anak-anak? Isi kat sini."
-  - "If you'd like to know what fits your situation, you can fill in this quick form."
-  The comment shape is: "Saya Arman, Etiqa Agent" intro → question about their problem → "Etiqa ada ... untuk ni" line → CTA line → link. Still 1-3 short lines plus the link.
-- Every comment is written fresh for that post. Never reuse a sentence from another comment today (check `Bot Log`).
-- Same compliance as the DNA: no prices or caruman figures, no promise a claim will be paid, no "guaranteed", no returns talk, never name or put down another operator or agent, never ask for IC, medical details or phone number in public, mention the key limit if a product detail is given (e.g. waiting period). Never invent an Etiqa product name, feature or figure: talk about hibah, medical card and critical illness in general terms plus "Etiqa ada plan untuk ni".
+**Send** only with `node bin/threads.mjs reply-stranger <postId> "<reply>"`.
 
-**Pace:** wait a random `secondsBetweenStrangerReplies` (e.g. `sleep 200`) between comments so they never land in a burst.
-
-**Log** each comment as a `Bot Log` row: type `stranger`, target id, username, our text, permalink, Notes = priority number + product angle.
+**Log** each reply as a `Bot Log` row: type `stranger`, target id, username, our text, permalink, Notes = what they asked. If anyone says "stop" or complains, log `skipped` with Notes `asked to stop` and never reply to that account again.
 
 ## Job 3: weekly report (Sunday)
 For each thread posted in the last 7 days, `insights <rootId>`; append to `Performance` (Date, Topic, Pillar, views, likes, replies, reposts, quotes, shares). Add one line to `Bot Log` with the best and worst topic and one change for next week's topic picks.

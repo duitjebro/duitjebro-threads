@@ -132,15 +132,16 @@
   "engage": {
     "replyToOwnComments": true,
     "replyToMentions": true,
-    "joinOthersPosts": true,
+    "joinOthersPosts": false,
     "maxRepliesPerRun": 60,
     "answerAllOwnComments": true,
-    "maxStrangerRepliesPerDay": 100,
-    "strangerRunsPerDay": 24,
-    "maxStrangerRepliesPerRun": 6,
-    "secondsBetweenStrangerReplies": [
-      120,
-      420
+    "maxStrangerRepliesPerDay": 5,
+    "strangerRunsPerDay": 3,
+    "maxStrangerRepliesPerRun": 2,
+    "minMinutesBetweenStrangerReplies": 5,
+    "strangerHours": [
+      9,
+      22
     ],
     "maxRepliesPerPersonPerDay": 2,
     "maxRepliesPerPostEver": 1,
@@ -167,23 +168,6 @@
       "medical card mana bagus",
       "nak ambil medical card",
       "critical illness plan"
-    ],
-    "keywords": [
-      "takaful",
-      "medical card",
-      "kad perubatan",
-      "hibah",
-      "insurans",
-      "bil hospital",
-      "KWSP",
-      "PTPTN",
-      "gaji tak cukup",
-      "kos sara hidup",
-      "hutang kad kredit",
-      "Pay Later",
-      "simpan duit",
-      "wasiat",
-      "faraid"
     ],
     "mode": "own-posts",
     "maxOwnRepliesPerDay": 10,

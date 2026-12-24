@@ -275,4 +275,35 @@ test("automatic replies: only comments under our own posts, within the limits (A
   assert.deepEqual(repliesToOthersToday({ mine, rootIds: ["R1"], now }).map((x) => x.id), ["c"]);
 });
 
+test("replies on other people's posts: off by default, few, no link, never repeated (Arman, 24 Dec)", async () => {
+  const { repliesOnOthers, strangerReplyProblems } = await import("../src/stranger-replies.mjs");
+  const cfg = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8")).engage;
+  assert.ok(cfg.maxStrangerRepliesPerDay <= 5);
+  const now = new Date("2026-12-24T06:00:00Z"); // 2pm Malaysia
+  const engage = { ...cfg, joinOthersPosts: true };
+  const post = { id: "P1", username: "siti", timestamp: "2026-12-24T04:00:00Z" };
+  const base = { post, text: "Check dulu had setahun dia. Saya agent Etiqa, so tu pandangan saya. Dah ada card company?", account: "duit.jebro", engage, now };
+  const bad = (o) => strangerReplyProblems({ ...base, ...o }).join("; ");
+  const r = (id, minutes, text = "", root = `X${id}`) => ({ id, text, timestamp: new Date(now - minutes * 6e4).toISOString(), root_post: { id: root }, replied_to: { id: root } });
+  assert.equal(bad({}), "");
+  assert.match(bad({ engage: { ...engage, joinOthersPosts: false } }), /switched off/);
+  assert.match(bad({ engage: {} }), /switched off/);
+  assert.match(bad({ post: { ...post, username: "duit.jebro" } }), /our own post/);
+  assert.match(bad({ post: { ...post, username: undefined } }), /who wrote/);
+  assert.match(bad({ post: { ...post, timestamp: "2026-12-23T04:00:00Z" } }), /older/);
+  assert.match(bad({ post: { ...post, timestamp: undefined } }), /older/);
+  assert.match(bad({ now: new Date("2026-12-24T15:00:00Z") }), /outside/);
+  assert.match(bad({ onOthers: [1, 2, 3, 4, 5].map((i) => r(`${i}`, i * 70)) }), /max 5/);
+  assert.match(bad({ onOthers: [r("a", 20), r("b", 40)] }), /last hour/);
+  assert.match(bad({ onOthers: [r("a", 2)] }), /less than 5 minutes/);
+  assert.match(bad({ onOthers: [r("a", 3000, "", "P1")] }), /already replied on this post/);
+  assert.match(bad({ repliedToUsers: ["siti"] }), /this person/);
+  assert.match(bad({ text: "Isi form ni duitjebro.netlify.app/?src=threads" }), /no link/);
+  assert.match(bad({ text: "Boleh check dulu bro 🙏" }), /emoji/);
+  assert.match(bad({ text: "Medical card ada had setahun, check dulu." }), /does not say/);
+  assert.match(bad({ onOthers: [r("a", 3000, "Betul. Check dulu had setahun dia!")] }), /repeats a line/);
+  const mine = [r("a", 5, "", "R1"), r("b", 5, "", "OTHER"), { ...r("c", 5, "", "OTHER"), replied_to: { id: "b" } }];
+  assert.deepEqual(repliesOnOthers({ mine, rootIds: ["R1"] }).map((x) => x.id), ["b"]);
+});
+
 test.after(() => server.close());

@@ -59,7 +59,7 @@ At claude.ai/code/routines, create three tasks, each with repo `duitjebro-thread
 | DJB thread B | `routines/daily-thread.md` (slot money) | `30 23,0-13 * * *` | every hour at :30, 7:30am to 9:30pm: back-up, posts only when the hour's slot is still empty |
 | DJB engage | `routines/engage.md` | `0 0,3,6,9,12,15 * * *` | 8am, 11am, 2pm, 5pm, 8pm, 11pm |
 | DJB weekly report | `routines/weekly-report.md` | `0 2 * * 0` | Sunday 10am |
-| DJB join conversations | `routines/join-conversations.md` | `15 * * * *` | every hour at :15, about 4-5 comments each (100 a day) |
+| DJB join conversations | `routines/join-conversations.md` | `15 2,7,12 * * *` | OFF until Meta approves. 10:15am, 3:15pm, 8:15pm, at most 5 replies a day |
 
 Paste the text of each prompt file as the task prompt. Press **Run now** on each once to test.
 

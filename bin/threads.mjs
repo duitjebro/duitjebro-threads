@@ -15,6 +15,7 @@
 //   node bin/threads.mjs author-check <username>      (their posts mentioning takaful/insurance/agent)
 //   node bin/threads.mjs reply <id> "<text>"            (only under our own post, e.g. the keyword reply)
 //   node bin/threads.mjs reply-own <commentId> "<text>" [--dry]   (answer a comment under our own post, limits checked in code)
+//   node bin/threads.mjs reply-stranger <postId> "<text>" [--dry]   (reply on someone else's post, limits checked in code; off unless engage.joinOthersPosts is true)
 //   node bin/threads.mjs hide <replyId>
 //   node bin/threads.mjs post <mediaId>              (one post: text, permalink, time)
 //   node bin/threads.mjs insights <mediaId>
@@ -24,6 +25,7 @@ import * as T from "../src/threads.mjs";
 import { checkThread, figures } from "../src/checks.mjs";
 import { decide, markFor, myt } from "../src/slots.mjs";
 import { ownReplyProblems, repliesToOthersToday } from "../src/own-replies.mjs";
+import { repliesOnOthers, strangerReplyProblems } from "../src/stranger-replies.mjs";
 
 const [cmd, a, b] = process.argv.slice(2);
 const out = (x) => console.log(JSON.stringify(x, null, 2));
@@ -95,13 +97,11 @@ const commands = {
     }
     return { username: a, postsMatching: hits.length, samples: hits.slice(0, 8) };
   },
-  // Plain reply: only to our own posts, so nothing can reach strangers while engage.mode is not "auto".
+  // Plain reply: only to our own posts. Replies on other people's posts go through reply-stranger.
   reply: async () => {
-    const { account, engage = {} } = readConfig();
-    if (engage.mode !== "auto") {
-      const target = await T.getPost(a);
-      if (target.username !== account) throw new Error(`Not sent: ${a} is by @${target.username}. Use reply-own for comments under our posts; draft everything else.`);
-    }
+    const { account } = readConfig();
+    const target = await T.getPost(a);
+    if (target.username !== account) throw new Error(`Not sent: ${a} is by @${target.username}. Use reply-own for comments under our posts, reply-stranger for other people's posts.`);
     return T.reply(a, b);
   },
   "reply-own": async () => {
@@ -118,6 +118,21 @@ const commands = {
     const problems = ownReplyProblems({ comment, text: b, children: kids.data || [], rootIds, sentToday: sent.length, sentToPerson, account, engage });
     const info = { to: comment.username, sentToday: sent.length, problems };
     if (problems.length || process.argv.includes("--dry")) return { sent: false, ...info };
+    return { sent: true, ...info, ...(await T.reply(a, b)) };
+  },
+  "reply-stranger": async () => {
+    const { account, engage } = readConfig();
+    const dry = process.argv.includes("--dry");
+    if (engage.joinOthersPosts !== true && !dry) return { sent: false, problems: ["replies on other people's posts are switched off (engage.joinOthersPosts)"] };
+    const [posts, replies, post] = await Promise.all([T.myPosts({ limit: 100 }), T.myReplies({ limit: 100 }), T.getPost(a)]);
+    const mine = replies.data || [];
+    if (mine.length >= 100 && myt(new Date(mine.at(-1).timestamp)).date === myt().date) throw new Error("Not sent: cannot count all of today's replies");
+    const rootIds = (posts.data || []).filter((p) => !p.is_reply).map((p) => p.id);
+    const onOthers = repliesOnOthers({ mine, rootIds });
+    const names = await Promise.all(onOthers.slice(0, 40).map((r) => T.getPost(r.replied_to?.id || r.root_post?.id).then((p) => p.username, () => null)));
+    const problems = strangerReplyProblems({ post, text: b, onOthers, repliedToUsers: names.filter(Boolean), account, engage });
+    const info = { to: post.username, problems };
+    if (problems.length || dry) return { sent: false, ...info };
     return { sent: true, ...info, ...(await T.reply(a, b)) };
   },
   hide: () => T.hideReply(a, true),

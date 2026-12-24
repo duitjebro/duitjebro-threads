@@ -46,7 +46,7 @@ Open http://127.0.0.1:5178 in Chrome. Record with the **Windows key + Alt + R** 
 1. Start with the Threads login screen to show how the account connects. Run `node scripts/token.mjs` in a second PowerShell window. When the Threads permission screen opens, let the camera see it, click Allow, then stop there. You do not need to paste the code back.
 2. Switch to the review screen. The header shows "Signed in as @duit.jebro".
 3. On the **Keyword search** tab, type `takaful` and click **Search public posts**. Wait for the results.
-4. On one result, type a short reply, for example "Hi, what kind of cover are you looking for?", and click **Publish reply**. Wait for "Reply published", click **View**, and show the reply on Threads.
+4. On one result, type a short reply, for example "I'm an Etiqa agent. Start by checking what your company card covers. Do you have one?", and click **Publish reply**. Wait for "Reply published", click **View**, and show the reply on Threads.
    - Use one of your own posts for this demo, so you do not reply to a stranger before approval.
 5. Stop recording.
 
@@ -65,9 +65,9 @@ Go to **App Review → Permissions and Features** (or the Threads use case's **P
 **How will your app use this permission?**
 > Duit Je Bro (@duit.jebro) is a personal finance and takaful (Islamic insurance) awareness account in Malaysia, run by a licensed takaful agent. This app is used only by our own Threads account; members of the public do not log in to it.
 >
-> We use threads_keyword_search to find recent public posts where people in Malaysia ask about takaful, medical cards, hibah or money problems, using search terms such as "takaful", "medical card" and "hibah". For a relevant post, the app reads the post text and the author's username, skips accounts that sell insurance, and publishes a short reply from @duit.jebro that asks about the person's situation, says we are an Etiqa Agent, and offers a link to a form if they want more information.
+> We use threads_keyword_search to find recent public posts where people in Malaysia ask for help with takaful, medical cards or hibah, using search phrases such as "takaful mana bagus" and "nak ambil medical card". For a relevant post, the app reads the post text and the author's username, skips accounts that sell insurance, and publishes a short reply from @duit.jebro that answers the question. When the reply is about takaful it says we are an Etiqa agent. These replies contain no links.
 >
-> Replies are drafted with AI assistance under fixed rules and published automatically. They are rate limited: at most one reply per post, two per person per day, and 100 per day in total. We store only a log of the posts we replied to (post ID, username, our reply, link), kept for up to 12 months. Anyone can ask us to delete their data or stop replying, as described in our data deletion instructions.
+> Replies are drafted with AI assistance under fixed rules and published automatically. They are rate limited: at most one reply per post, five per day in total, and only between 9am and 10pm. We store only a log of the posts we replied to (post ID, username, our reply, link), kept for up to 12 months. Anyone can ask us to delete their data or stop replying, as described in our data deletion instructions.
 
 **Screencast:** upload Video 1.
 
@@ -90,6 +90,6 @@ If the dashboard says the app must be **Published / Live** before the review, go
 ## Step 7. Wait, then tell Claude "check Meta"
 You will get an email when the review is done, usually within a few days to 2 weeks, and you can also see the status under **App Review → Requests**. Once the review is approved:
 - Claude runs a test search to confirm that strangers' posts now come back.
-- Claude switches on the hourly "join conversations" job.
+- With your OK, Claude switches on the "join conversations" job (at most 5 replies a day).
 
 If Meta rejects it, paste the rejection reason to Claude. The usual fixes are a clearer video or a clearer description.
