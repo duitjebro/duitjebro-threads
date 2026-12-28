@@ -41,12 +41,20 @@ export function withStyleTest(thread = {}, date) {
   return t?.from && t?.to && date >= t.from && date <= t.to ? { ...thread, ...t.set } : thread;
 }
 
+// Jokes Arman approved (28 Dec 2026, knowledge/approved-jokes.json) that are not on Threads yet, in order.
+const plain = (s = "") => s.replace(/[\u2061-\u2064]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+export function unusedJokes(jokes = [], posts = []) {
+  const seen = new Set(posts.map((p) => plain(p.text)));
+  return jokes.filter((j) => !seen.has(plain(j.text)));
+}
+
 /**
  * Decide whether this run posts.
  * posts: root posts of @duit.jebro [{id, text, timestamp}] (newest first or any order)
+ * jokes: approved jokes not posted yet. When given, a funny slot posts the first one, or is not funny when none is left.
  * legacyIds: ids of bot posts published before markers existed (counted as bot, normal, multi)
  */
-export function decide({ posts, now = new Date(), thread = {}, legacyIds = [] }) {
+export function decide({ posts, now = new Date(), thread = {}, legacyIds = [], jokes }) {
   const today = myt(now);
   const {
     postingSlots = ["08:00", "12:30", "20:30"], threadsPerDay = 3, minMinutesBetweenThreads = 120,
@@ -82,11 +90,14 @@ export function decide({ posts, now = new Date(), thread = {}, legacyIds = [] })
     // A funny slot gets one funny try (Arman, 24 Dec): once funnyRetryMinutes have passed it becomes a
     // normal casual post, so a joke that fails review never holds up the posts behind it.
     const funnySlot = style === "casual" && funnySlots.includes(slot);
-    const funny = funnySlot && !(funnyRetryMinutes && nowMin - minutes(slot) >= funnyRetryMinutes);
+    // Approved jokes need no review, so they have no retry limit: only an empty list turns the slot.
+    const joke = funnySlot && jokes ? jokes[0] : undefined;
+    const funny = jokes ? Boolean(joke) : funnySlot && !(funnyRetryMinutes && nowMin - minutes(slot) >= funnyRetryMinutes);
     // Friend voice (style test). While friend slots exist, a funny slot whose joke failed also becomes one.
     const friend = style === "casual" && !funny && (friendSlots.includes(slot) || (funnySlot && friendSlots.length > 0));
     return {
-      ...base, post: true, slot, style, ...(friend ? { friend } : {}), funny, punchline: funny && punchlineSlots.includes(slot),
+      ...base, post: true, slot, style, ...(friend ? { friend } : {}), funny, punchline: funny && (Boolean(joke) || punchlineSlots.includes(slot)),
+      ...(joke ? { joke: joke.id } : {}), ...(jokes ? { jokesLeft: jokes.length } : {}),
       provocative: style === "story" && provocativeWindows.includes(slot),
       viral: style === "story" && viralSlots.includes(slot),
       single: style === "casual",

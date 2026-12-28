@@ -118,6 +118,19 @@ const REPLY_FIELDS = "id,text,username,timestamp,permalink,is_reply_owned_by_me,
 export const myPosts = ({ limit = 25, since } = {}) =>
   call("GET", "me/threads", { fields: "id,text,timestamp,permalink,is_reply,has_replies", limit, since });
 
+// Every post since a date, page by page (used to see which approved jokes are already out).
+export async function myPostsSince(since) {
+  const all = [];
+  let after;
+  for (let page = 0; page < 20; page++) {
+    const r = await call("GET", "me/threads", { fields: "id,text,timestamp,is_reply", limit: 100, since, after });
+    all.push(...(r.data || []));
+    after = r.paging?.cursors?.after;
+    if (!after || !(r.data || []).length) return all;
+  }
+  throw new Error("too many posts to check");
+}
+
 // Our own replies (including those on other people's threads).
 export const myReplies = ({ limit = 50 } = {}) =>
   call("GET", "me/replies", { fields: "id,text,timestamp,permalink,root_post,replied_to,has_replies", limit });

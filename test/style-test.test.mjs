@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decide, markFor, readMark } from "../src/slots.mjs";
+import { decide, markFor, readMark, unusedJokes } from "../src/slots.mjs";
 import { checkThread } from "../src/checks.mjs";
 
 const thread = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8")).thread;
@@ -58,4 +58,21 @@ test("friend voice check: examples pass, bot habits fail", () => {
   assert.match(bad("Kalau aku dapat bonus memang asing dulu sikit untuk emergency, korang camne?"), /no aku\/kau/);
   assert.match(bad("Pandai betul korang belanja sampai habis gaji tiap2 bulan, tak gitu?"), /scolding/);
   assert.match(bad("Gaji naik. Gaya hidup naik. Simpanan kosong. Korang pernah rasa benda ni tak sebelum ni?"), /clipped/);
+});
+
+const bank = JSON.parse(readFileSync(new URL("../knowledge/approved-jokes.json", import.meta.url), "utf8")).jokes;
+
+test("approved jokes: valid, unique, posted once each in order, then friend voice", () => {
+  assert.equal(new Set(bank.map((j) => j.id)).size, bank.length);
+  for (const j of bank) assert.deepEqual(checkThread([j.text], thread, { style: "casual", funny: true, punchline: true }), [], j.id);
+  const posts = [], used = [];
+  for (const date of ["2026-12-29", "2026-12-30", "2026-12-31"]) for (const slot of thread.postingSlots) {
+    const now = new Date(at(`${date} ${slot}`).getTime() + 35 * 60000); // late runs still get their joke
+    const d = decide({ posts, now, thread, jokes: unusedJokes(bank, posts) });
+    assert.equal(d.post, true);
+    if (d.funny) used.push(d.joke); else assert.equal(d.joke, undefined);
+    if (!d.funny && d.style === "casual") assert.equal(d.friend, true);
+    posts.push({ id: date + slot, timestamp: now.toISOString(), text: (d.funny ? bank.find((j) => j.id === d.joke).text : slot + date) + markFor(d) });
+  }
+  assert.deepEqual(used, bank.map((j) => j.id));
 });

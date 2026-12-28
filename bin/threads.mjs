@@ -5,6 +5,7 @@
 //   node bin/threads.mjs check-thread thread.json [--story | --casual [--friend | --funny [--punchline]]]  (no posting; length, banned words, jargon, figures, emojis, CTA)
 //   node bin/threads.mjs publish-thread thread.json [--mark [--provocative] [--friend]] [--topic "Takaful"]   ({"posts":["...", "..."]})
 //   node bin/threads.mjs slot-check                    (does this run post now? which slot? from Threads itself)
+//   node bin/threads.mjs joke <id>                     (writes that approved joke to work/thread.json; id from slot-check)
 //   node bin/threads.mjs now                           (exact Malaysia time for Bot Log timestamps)
 //   node bin/threads.mjs my-posts [limit]
 //   node bin/threads.mjs my-replies [limit]           (our replies, incl. on other people's threads)
@@ -20,10 +21,10 @@
 //   node bin/threads.mjs post <mediaId>              (one post: text, permalink, time)
 //   node bin/threads.mjs insights <mediaId>
 //   node bin/threads.mjs limits
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import * as T from "../src/threads.mjs";
 import { checkThread, figures } from "../src/checks.mjs";
-import { decide, markFor, myt } from "../src/slots.mjs";
+import { decide, markFor, myt, unusedJokes } from "../src/slots.mjs";
 import { ownReplyProblems, repliesToOthersToday } from "../src/own-replies.mjs";
 import { repliesOnOthers, strangerReplyProblems } from "../src/stranger-replies.mjs";
 
@@ -41,6 +42,12 @@ const readConfig = () => JSON.parse(readFileSync(new URL("../config.json", impor
 // Thread settings (post count, figure and emoji caps, CTA link) for check-thread.
 const threadConfig = () => {
   try { return JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8")).thread || {}; } catch { return {}; }
+};
+
+const readJokes = () => JSON.parse(readFileSync(new URL("../knowledge/approved-jokes.json", import.meta.url), "utf8"));
+const jokesNotPosted = async () => {
+  const { from, jokes } = readJokes();
+  return unusedJokes(jokes, await T.myPostsSince(Math.floor(Date.parse(`${from}T00:00:00+08:00`) / 1000)));
 };
 
 const commands = {
@@ -79,7 +86,17 @@ const commands = {
     const cfg = JSON.parse(readFileSync(new URL("../config.json", import.meta.url), "utf8"));
     const r = await T.myPosts({ limit: 50 });
     const roots = (r.data || []).filter((p) => !p.is_reply);
-    return decide({ posts: roots, thread: cfg.thread, legacyIds: cfg.thread.legacyBotPostIds || [] });
+    // If the joke history cannot be read, no joke goes out (never a repeat): the slot gets a normal post.
+    const jokes = await jokesNotPosted().catch(() => []);
+    return decide({ posts: roots, thread: cfg.thread, legacyIds: cfg.thread.legacyBotPostIds || [], jokes });
+  },
+  // Writes one approved joke, word for word, to work/thread.json. Refuses a joke that is already posted.
+  joke: async () => {
+    const j = (await jokesNotPosted()).find((x) => x.id === a);
+    if (!j) throw new Error(`"${a}" is not an approved joke that is still unused`);
+    mkdirSync("work", { recursive: true });
+    writeFileSync("work/thread.json", JSON.stringify({ posts: [j.text] }, null, 2));
+    return { file: "work/thread.json", ...j };
   },
   "my-posts": () => T.myPosts({ limit: Number(a) || 25 }),
   "my-replies": () => T.myReplies({ limit: Number(a) || 50 }),

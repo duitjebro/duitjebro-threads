@@ -4,6 +4,8 @@ Posts 15 times a day (6 tight story threads of about 4 posts, 6 normal casual po
 
 **Style test, 26 Dec 2026 to 8 Jan 2027:** 7 friend voice posts, 6 funny posts and 2 viral story threads a day (`thread.styleTest` in `config.json`). The normal mix comes back by itself on 9 Jan. To stop early, set `styleTest.to` to yesterday's date.
 
+**Jokes:** funny slots post only jokes Arman approved, from `knowledge/approved-jokes.json`, once each. With none left, the slot gets a friend voice post.
+
 ## How it fits together
 
 | Part | What | Cost |

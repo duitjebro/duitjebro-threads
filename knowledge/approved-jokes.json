@@ -1,0 +1,13 @@
+{
+  "about": "The only jokes the bot may post in funny slots. Each one was picked by Arman. Posted once each, top to bottom, word for word. Add a joke only after Arman says yes.",
+  "from": "2026-12-28",
+  "jokes": [
+    { "id": "boss-family", "text": "Boss: Kita kat sini macam satu family.\nSy: Boleh pinjam RM200, boss?\nBoss: Family jauh." },
+    { "id": "jangan-usik", "text": "Sy namakan tabung dalam app bank: JANGAN USIK.\nSemalam sy rename: USIK SIKIT JE." },
+    { "id": "langkawi", "text": "Kawan hutang sy RM50, story dia kat Langkawi.\nSy like gambar tu.\nBiar dia tahu sy nampak." },
+    { "id": "face-id", "text": "Hujung bulan, Face ID app bank tak kenal muka sy.\nHari gaji, sekali pandang terus masuk.\nPhone korang pon pilih kasih ke?" },
+    { "id": "anda-pasti", "text": "Hujung bulan sy bukak app bank.\nApp: Anda pasti?\nSy: Tak." },
+    { "id": "satu-pintu", "text": "Gaji naik RM100, malam tu jugak sy scroll rumah banglo.\nDapat lah mampu satu pintu.\nPintu depan ke pintu toilet?" },
+    { "id": "tabung-travel", "text": "Kawan: Jom buat tabung travel!\n3 tahun dah tabung tu.\nIsi dia RM12 and satu resit parking." }
+  ]
+}
