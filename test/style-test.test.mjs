@@ -66,7 +66,10 @@ test("approved jokes: valid, unique, posted once each in order, then friend voic
   assert.equal(new Set(bank.map((j) => j.id)).size, bank.length);
   for (const j of bank) assert.deepEqual(checkThread([j.text], thread, { style: "casual", funny: true, punchline: true }), [], j.id);
   const posts = [], used = [];
-  for (const date of ["2026-12-29", "2026-12-30", "2026-12-31"]) for (const slot of thread.postingSlots) {
+  // 6 joke slots a day in the style test: enough days for the whole list, plus one with none left.
+  const dates = Array.from({ length: Math.ceil(bank.length / 6) + 1 }, (_, i) => new Date(Date.UTC(2026, 11, 29 + i)).toISOString().slice(0, 10));
+  assert.ok(dates.at(-1) <= thread.styleTest.to, "more jokes than the style test has slots");
+  for (const date of dates) for (const slot of thread.postingSlots) {
     const now = new Date(at(`${date} ${slot}`).getTime() + 35 * 60000); // late runs still get their joke
     const d = decide({ posts, now, thread, jokes: unusedJokes(bank, posts) });
     assert.equal(d.post, true);

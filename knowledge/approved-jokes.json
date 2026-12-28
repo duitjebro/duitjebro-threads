@@ -17,6 +17,9 @@
     {"id": "screenshot", "text": "Kawan: Hari ni sy belanja!\nSy terus screenshot.\nBukti kena ada."},
     {"id": "farewell", "text": "Officemate kutip RM10 hadiah farewell.\nMasuk ni dah 4 orang resign.\nSy yang tinggal, sy yang bankrap."},
     {"id": "kereta-sport", "text": "Kawan beli kereta sport.\nSy tanya, laju tak?\nDia kata tak tahu, minyak tak pernah penuh."},
-    {"id": "matematik", "text": "Cikgu dulu kata matematik penting.\nBetul, hujung bulan sy kira hari, bukan kira duit."}
+    {"id": "matematik", "text": "Cikgu dulu kata matematik penting.\nBetul, hujung bulan sy kira hari, bukan kira duit."},
+    { "id": "free-shipping", "text": "Sy tambah barang RM30 sebab nak jimat shipping RM5.\nKawan: Barang apa?\nSy: Tak tahu, tapi free shipping." },
+    { "id": "ada-soalan", "text": "Boss: Ada apa2 soalan?\nSatu bilik meeting senyap.\nSy: Gaji masuk pukul berapa?" },
+    { "id": "bawak-bekal", "text": "Sy bawak bekal sebab nak jimat.\nOfficemate: Jom makan luar.\nBekal tu dah 3 hari duduk kat pantry." }
   ]
 }
