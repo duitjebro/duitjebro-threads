@@ -50,7 +50,7 @@ Two routines share the day (Arman, 24 Dec 2026: 15 threads a day, one per hourly
 **Funny casual runs (3 a day, 6 a day during the style test, `slot-check` returns `"funny": true` and `"joke": "<id>"`).** Since 28 Dec 2026 the bot posts ONLY jokes Arman approved, from `knowledge/approved-jokes.json`. These steps replace steps a-e and 1-7:
    - Run `node bin/threads.mjs joke <id>` with the id from slot-check. It writes the joke to `work/thread.json`. Never write, change, shorten or translate a joke, and never add one to the file.
    - No writer, no topic pick, no review. Run `check-thread work/thread.json --casual --funny --punchline`; if it is not ok, log `FAIL: <problem>` and end the run.
-   - Run `slot-check` once more, then publish with `--mark --topic "Duit"`, then the usual keyword reply under it (keyword DUIT).
+   - Run `slot-check` once more, then publish with `--mark --topic "Duit"`. **Nothing goes under a joke (Arman, 28 Dec 2026): no keyword reply, no CTA, no link. Just the joke.** `reply` refuses to post under an approved joke.
    - Ledger: Pillar `Money basics`, Angle starts `Casual: Funny: `. Bot Log Notes: `Approved joke <id>, <jokesLeft minus 1> left`. These runs do not count towards the protection / money balance.
    - When no approved joke is left, slot-check returns `"funny": false` and the slot gets a friend voice post (style test) or a normal casual post.
 **Friend voice runs (style test, `slot-check` returns `"friend": true`).** Casual steps a-e with these changes, which win over the rest of this file:

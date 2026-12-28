@@ -243,6 +243,13 @@ test("story threads stay tight and worn lines are blocked", () => {
   assert.match(checkThread(["Hebat sangat la tu\nKorang ok ke?"], cfg, { style: "casual" }).join(), /worn line/);
 });
 
+test("nothing goes under an approved joke", async () => {
+  const { isApprovedJoke, markFor } = await import("../src/slots.mjs");
+  const { jokes } = JSON.parse(readFileSync(new URL("../knowledge/approved-jokes.json", import.meta.url), "utf8"));
+  for (const j of jokes) assert.equal(isApprovedJoke(jokes, j.text + markFor({ single: true })), true, j.id);
+  assert.equal(isApprovedJoke(jokes, "Gaji masuk 25hb, 28hb dah tinggal RM80. Korang camne eh?"), false);
+});
+
 test("topic tag goes on the root post only", async () => {
   calls.length = 0;
   await T.publishThread(["root", "two"], { topicTag: "Takaful" });

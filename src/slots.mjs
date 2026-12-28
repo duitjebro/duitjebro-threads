@@ -47,6 +47,8 @@ export function unusedJokes(jokes = [], posts = []) {
   const seen = new Set(posts.map((p) => plain(p.text)));
   return jokes.filter((j) => !seen.has(plain(j.text)));
 }
+// A joke stands alone (Arman, 28 Dec 2026): no keyword reply or CTA under it.
+export const isApprovedJoke = (jokes = [], text) => jokes.some((j) => plain(j.text) === plain(text));
 
 /**
  * Decide whether this run posts.

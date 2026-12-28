@@ -24,7 +24,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import * as T from "../src/threads.mjs";
 import { checkThread, figures } from "../src/checks.mjs";
-import { decide, markFor, myt, unusedJokes } from "../src/slots.mjs";
+import { decide, markFor, myt, unusedJokes, isApprovedJoke } from "../src/slots.mjs";
 import { ownReplyProblems, repliesToOthersToday } from "../src/own-replies.mjs";
 import { repliesOnOthers, strangerReplyProblems } from "../src/stranger-replies.mjs";
 
@@ -119,6 +119,7 @@ const commands = {
     const { account } = readConfig();
     const target = await T.getPost(a);
     if (target.username !== account) throw new Error(`Not sent: ${a} is by @${target.username}. Use reply-own for comments under our posts, reply-stranger for other people's posts.`);
+    if (isApprovedJoke(readJokes().jokes, target.text)) throw new Error("Not sent: this post is a joke, and nothing goes under a joke (Arman, 28 Dec).");
     return T.reply(a, b);
   },
   "reply-own": async () => {
