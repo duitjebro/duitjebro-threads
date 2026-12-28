@@ -2,12 +2,21 @@
   "about": "The only jokes the bot may post in funny slots. Each one was picked by Arman. Posted once each, top to bottom, word for word. Add a joke only after Arman says yes.",
   "from": "2026-12-28",
   "jokes": [
-    { "id": "boss-family", "text": "Boss: Kita kat sini macam satu family.\nSy: Boleh pinjam RM200, boss?\nBoss: Family jauh." },
-    { "id": "jangan-usik", "text": "Sy namakan tabung dalam app bank: JANGAN USIK.\nSemalam sy rename: USIK SIKIT JE." },
-    { "id": "langkawi", "text": "Kawan hutang sy RM50, story dia kat Langkawi.\nSy like gambar tu.\nBiar dia tahu sy nampak." },
-    { "id": "face-id", "text": "Hujung bulan, Face ID app bank tak kenal muka sy.\nHari gaji, sekali pandang terus masuk.\nPhone korang pon pilih kasih ke?" },
-    { "id": "anda-pasti", "text": "Hujung bulan sy bukak app bank.\nApp: Anda pasti?\nSy: Tak." },
-    { "id": "satu-pintu", "text": "Gaji naik RM100, malam tu jugak sy scroll rumah banglo.\nDapat lah mampu satu pintu.\nPintu depan ke pintu toilet?" },
-    { "id": "tabung-travel", "text": "Kawan: Jom buat tabung travel!\n3 tahun dah tabung tu.\nIsi dia RM12 and satu resit parking." }
+    {"id": "boss-family", "text": "Boss: Kita kat sini macam satu family.\nSy: Boleh pinjam RM200, boss?\nBoss: Family jauh."},
+    {"id": "jangan-usik", "text": "Sy namakan tabung dalam app bank: JANGAN USIK.\nSemalam sy rename: USIK SIKIT JE."},
+    {"id": "langkawi", "text": "Kawan hutang sy RM50, story dia kat Langkawi.\nSy like gambar tu.\nBiar dia tahu sy nampak."},
+    {"id": "face-id", "text": "Hujung bulan, Face ID app bank tak kenal muka sy.\nHari gaji, sekali pandang terus masuk.\nPhone korang pon pilih kasih ke?"},
+    {"id": "anda-pasti", "text": "Hujung bulan sy bukak app bank.\nApp: Anda pasti?\nSy: Tak."},
+    {"id": "satu-pintu", "text": "Gaji naik RM100, malam tu jugak sy scroll rumah banglo.\nDapat lah mampu satu pintu.\nPintu depan ke pintu toilet?"},
+    {"id": "tabung-travel", "text": "Kawan: Jom buat tabung travel!\n3 tahun dah tabung tu.\nIsi dia RM12 and satu resit parking."},
+    {"id": "naik-lif", "text": "Sy: Boss, nak minta naik gaji.\nBoss: Naik lah, lif ada."},
+    {"id": "luar-biasa", "text": "App bank: Perbelanjaan anda luar biasa bulan ini.\nTerima kasih, sy pon rasa luar biasa."},
+    {"id": "ajar-urus-duit", "text": "Kawan pinjam RM20 tahun lepas.\nSekarang dia yang ajar sy cara urus duit."},
+    {"id": "berita-bonus", "text": "Boss: Ada berita baik and berita buruk.\nSy: Bonus?\nBoss: Haa, tu dua2."},
+    {"id": "bajet-excel", "text": "Sy buat bajet dalam Excel, cantik siap warna.\nSatu je masalah.\nExcel tu je yang ikut bajet."},
+    {"id": "screenshot", "text": "Kawan: Hari ni sy belanja!\nSy terus screenshot.\nBukti kena ada."},
+    {"id": "farewell", "text": "Officemate kutip RM10 hadiah farewell.\nMasuk ni dah 4 orang resign.\nSy yang tinggal, sy yang bankrap."},
+    {"id": "kereta-sport", "text": "Kawan beli kereta sport.\nSy tanya, laju tak?\nDia kata tak tahu, minyak tak pernah penuh."},
+    {"id": "matematik", "text": "Cikgu dulu kata matematik penting.\nBetul, hujung bulan sy kira hari, bukan kira duit."}
   ]
 }
