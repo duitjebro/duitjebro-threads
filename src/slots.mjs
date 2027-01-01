@@ -34,9 +34,12 @@ const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5
 
 /**
  * Style test (Arman, 25 Dec 2026): between thread.styleTest.from and .to (Malaysia dates, both included)
- * the settings in styleTest.set replace the normal ones. Outside those dates nothing changes.
+ * the settings in styleTest.set replace the normal ones.
+ * Daily mix (Arman, 1 Jan 2027): from thread.dailyMix.from on, with no end date, dailyMix.set does the same.
  */
 export function withStyleTest(thread = {}, date) {
+  const m = thread.dailyMix;
+  if (m?.from && date >= m.from) return { ...thread, ...m.set };
   const t = thread.styleTest;
   return t?.from && t?.to && date >= t.from && date <= t.to ? { ...thread, ...t.set } : thread;
 }
@@ -62,6 +65,7 @@ export function decide({ posts, now = new Date(), thread = {}, legacyIds = [], j
     postingSlots = ["08:00", "12:30", "20:30"], threadsPerDay = 3, minMinutesBetweenThreads = 120,
     provocativeWindows = [], singlePostEvery = 2, viralSlot, storySlots, funnySlots = [], punchlineSlots = [],
     protectionSlots, funnyRetryMinutes, viralSlots = viralSlot ? [viralSlot] : [], friendSlots = [],
+    targetSlots = [], offerSlots = [],
   } = withStyleTest(thread, today.date);
   const nowMin = minutes(today.time);
   const mine = posts
@@ -97,8 +101,11 @@ export function decide({ posts, now = new Date(), thread = {}, legacyIds = [], j
     const funny = jokes ? Boolean(joke) : funnySlot && !(funnyRetryMinutes && nowMin - minutes(slot) >= funnyRetryMinutes);
     // Friend voice (style test). While friend slots exist, a funny slot whose joke failed also becomes one.
     const friend = style === "casual" && !funny && (friendSlots.includes(slot) || (funnySlot && friendSlots.length > 0));
+    // Targeted post (Arman, 1 Jan 2027): speaks to one audience. hibah and medical card take turns.
+    const target = style === "casual" && !funny && !friend && targetSlots.includes(slot);
     return {
-      ...base, post: true, slot, style, ...(friend ? { friend } : {}), funny, punchline: funny && (Boolean(joke) || punchlineSlots.includes(slot)),
+      ...base, post: true, slot, style, ...(friend ? { friend } : {}),
+      ...(target ? { target, offer: offerSlots.includes(slot), product: targetSlots.indexOf(slot) % 2 ? "MEDICAL" : "HIBAH" } : {}), funny, punchline: funny && (Boolean(joke) || punchlineSlots.includes(slot)),
       ...(joke ? { joke: joke.id } : {}), ...(jokes ? { jokesLeft: jokes.length } : {}),
       provocative: style === "story" && provocativeWindows.includes(slot),
       viral: style === "story" && viralSlots.includes(slot),

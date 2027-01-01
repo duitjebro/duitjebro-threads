@@ -1,4 +1,4 @@
-# Friend voice (style test, 26 Dec 2026 to 8 Jan 2027)
+# Friend voice (4 a day since 2 Jan 2027)
 
 Arman's own way of writing, taken from comments he typed himself in September and October 2026. Used only when `slot-check` returns `"friend": true`. It replaces the scolding voice for that post. Learn the manner; never copy a line, a figure or an opener.
 

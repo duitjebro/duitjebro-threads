@@ -1,8 +1,8 @@
 # Duit Je Bro Threads Autopilot
 
-Posts 15 times a day (6 tight story threads of about 4 posts, 6 normal casual posts and 3 funny casual posts) and replies to comments, mentions and relevant public posts, 24/7, with no PC switched on.
+Posts 15 times a day (7 targeted posts, 4 friend voice posts and 4 approved jokes) and replies to comments, mentions and relevant public posts, 24/7, with no PC switched on.
 
-**Style test, 26 Dec 2026 to 8 Jan 2027:** 7 friend voice posts, 6 funny posts and 2 viral story threads a day (`thread.styleTest` in `config.json`). The normal mix comes back by itself on 9 Jan. To stop early, set `styleTest.to` to yesterday's date.
+**Daily mix since 2 Jan 2027:** `thread.dailyMix` in `config.json`, no end date. Targeted posts speak to one audience (`knowledge/target-posts.md`); 2 of the 7 offer a free consultation. Their CTA is "klik link kat bawah" with the link on the last line.
 
 **Jokes:** funny slots post only jokes Arman approved, from `knowledge/approved-jokes.json`, once each. With none left, the slot gets a friend voice post.
 

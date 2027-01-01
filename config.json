@@ -79,7 +79,7 @@
         "KWSP": "DUIT",
         "Scam": "DUIT"
       },
-      "keywordReply": "Kalau nak {what}, comment {KEYWORD}, nanti sy reply."
+      "keywordReply": "Kalau nak {what}, klik link kat bawah.\n\nduitjebro.com.my/?src=threads"
     },
     "story": {
       "maxThreadBytes": 1100,
@@ -122,13 +122,30 @@
     },
     "styleTest": {
       "from": "2026-12-26",
-      "to": "2027-01-08",
+      "to": "2027-01-01",
       "set": {
         "friendSlots": ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "21:00"],
         "funnySlots": ["08:00", "10:00", "14:00", "16:00", "18:00", "19:00"],
         "punchlineSlots": ["10:00", "19:00"],
         "storySlots": ["12:00", "20:00"],
         "viralSlots": ["12:00", "20:00"],
+        "provocativeWindows": []
+      }
+    },
+    "target": {
+      "maxBytes": 490
+    },
+    "dailyMix": {
+      "from": "2027-01-02",
+      "set": {
+        "targetSlots": ["07:00", "09:00", "11:00", "13:00", "17:00", "19:00", "21:00"],
+        "offerSlots": ["13:00", "21:00"],
+        "friendSlots": ["10:00", "14:00", "15:00", "18:00"],
+        "funnySlots": ["08:00", "12:00", "16:00", "20:00"],
+        "punchlineSlots": ["08:00", "12:00", "16:00", "20:00"],
+        "protectionSlots": ["07:00", "09:00", "11:00", "13:00", "17:00", "19:00", "21:00"],
+        "storySlots": [],
+        "viralSlots": [],
         "provocativeWindows": []
       }
     }

@@ -11,7 +11,7 @@ One short post that reads like a real person typing on their phone, spoken as **
 - Words people use at work: "medical benefit office", "GL", "Pay Later", "Akaun Fleksibel".
 - Ends with a short casual question: "...eh?", "...ke?", "...tak?", "...ke belum?". Never "Jujur je," before it.
 - No follow line, no keyword line, no link, no "dm", no sign-off. One topic tag per post (`--topic`).
-- Right after publishing, the bot replies under its own post with the keyword invite (`thread.casual.keywordReply`), keyword matching the topic tag. **Never under a joke (Arman, 28 Dec): the joke stands alone.**
+- Right after publishing, the bot replies under its own post with Arman's link (`thread.casual.keywordReply`). **Never under a joke (Arman, 28 Dec): the joke stands alone.**
 - Scolding voice shows as sarcasm, not a lecture.
 
 | Topic tag | Keyword |

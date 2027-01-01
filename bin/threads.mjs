@@ -2,7 +2,7 @@
 // CLI used by the cloud scheduled tasks. Every command prints JSON.
 //   node bin/threads.mjs whoami
 //   node bin/threads.mjs diag                         (connection check, prints no secrets)
-//   node bin/threads.mjs check-thread thread.json [--story | --casual [--friend | --funny [--punchline]]]  (no posting; length, banned words, jargon, figures, emojis, CTA)
+//   node bin/threads.mjs check-thread thread.json [--story | --casual [--friend | --funny [--punchline]] | --target HIBAH|MEDICAL [--offer]]  (no posting; length, banned words, jargon, figures, emojis, CTA)
 //   node bin/threads.mjs publish-thread thread.json [--mark [--provocative] [--friend]] [--topic "Takaful"]   ({"posts":["...", "..."]})
 //   node bin/threads.mjs slot-check                    (does this run post now? which slot? from Threads itself)
 //   node bin/threads.mjs joke <id>                     (writes that approved joke to work/thread.json; id from slot-check)
@@ -65,7 +65,8 @@ const commands = {
     const posts = readThread(a);
     const flags = process.argv.slice(4);
     const style = flags.includes("--casual") ? "casual" : flags.includes("--story") ? "story" : undefined;
-    const problems = checkThread(posts, threadConfig(), { style, funny: flags.includes("--funny"), punchline: flags.includes("--punchline"), friend: flags.includes("--friend") });
+    const problems = checkThread(posts, threadConfig(), { style, funny: flags.includes("--funny"), punchline: flags.includes("--punchline"), friend: flags.includes("--friend"),
+      target: flags.includes("--target"), offer: flags.includes("--offer"), product: flags.find((f) => f === "HIBAH" || f === "MEDICAL") });
     return { ok: problems.length === 0, problems, bytes: posts.map(T.postLength), figures: figures(posts) };
   },
   // Scheduled bot: --mark adds the invisible bot marker (+ --provocative); single post is detected.

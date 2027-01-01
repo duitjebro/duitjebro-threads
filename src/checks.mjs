@@ -151,7 +151,47 @@ export function checkCasual(posts, thread = {}, { funny = false, punchline = fal
   return problems;
 }
 
-export function checkThread(posts, thread = {}, { style, funny, punchline, friend } = {}) {
+// Targeted post (Arman, 1 Jan 2027, knowledge/target-posts.md): line 1 names one audience, a blank line
+// after every line, "klik link kat bawah" and the link as the last line. Slot counts, closing days and booking counts are
+// blocked because the bot cannot know them.
+const MADE_UP = /\b(?:tinggal|lagi|untuk|dah)\s+\d+\s*(?:slot|orang)\b|\b\d+\s*(?:slot|orang)\s+(?:je|sahaja|lagi|book)|\b(?:booking|slot)\b[^.!?\n]*\btutup\b|\btutup\s+(?:isnin|selasa|rabu|khamis|jumaat|sabtu|ahad)\b|\blast (?:chance|day)\b|\bpeluang terakhir\b/i;
+export function checkTarget(posts, thread = {}, { offer = false, product } = {}) {
+  const { maxFigures = 2, signOff = "Duit Je Bro", casual = {}, target = {}, ctaLink = "duitjebro.com.my/?src=threads" } = thread;
+  const problems = [];
+  const say = (i, msg) => problems.push(`post ${i + 1}: ${msg}`);
+  if (posts.length !== 1) problems.push(`a targeted post is ONE post (got ${posts.length})`);
+  posts.forEach((t, i) => postProblems(t, i, say, { maxBytes: target.maxBytes || 490, maxEmojis: casual.maxEmojis ?? 0, ctaLink }));
+  wornProblems(posts, thread.wornLines, say);
+  const t = (posts[0] || "").trim();
+  const lines = t.split(/\n\s*\n/).map((l) => l.trim());
+  const first = lines[0] || "";
+  if (/[^\n]\n(?!\s*\n)[^\n]/.test(t)) problems.push("put a blank line after every line (two lines are stuck together)");
+  if (lines.length < 6 || lines.length > 12) problems.push(`targeted post has ${lines.length} lines (needs 6-12, each with a blank line after it)`);
+  for (const l of lines) if (l.length > 120) problems.push(`line too thick (${l.length} characters, max 120): "${l.slice(0, 40)}..."`);
+  if (!/^untuk semua\b.*:$|^.+ to .+:$|this one['\u2019]s for you\s*!?$/i.test(first)) problems.push('line 1 names the audience ("Untuk semua ... kat sini:", "Suami to Suami:", "Selangor peeps, this one\'s for you!")');
+  if (/\bsemua orang\b|\bumur\b|\b\d0-?an\b/i.test(first)) problems.push("line 1 is an age or everyone: name who they are instead");
+  if (/\bpun\b/i.test(t)) problems.push('"pun" - write "pon"');
+  if (/\bla\b/i.test(t)) problems.push('"la" - write "lah"');
+  if (/\b(aku|kau)\b/i.test(t)) problems.push("targeted post: writer saya, reader korang (no aku/kau)");
+  // CTA = Arman's link (1 Jan 2027), in place of "dm HIBAH" and "comment HIBAH".
+  if (!/\bklik link\b[^\n]*\bbawah\b/i.test(t)) problems.push('needs a line with "klik link kat bawah"');
+  if (lines[lines.length - 1] !== ctaLink) problems.push(`the last line is the link on its own: ${ctaLink}`);
+  if (/\bdm\b/i.test(t)) problems.push('no "dm": the CTA is the link');
+  const word = { HIBAH: /\bhibah\b/i, MEDICAL: /\bmedical card\b/i }[product];
+  if (word && !word.test(t)) problems.push(`this slot is ${product}: name it in the post`);
+  if (MADE_UP.test(t)) problems.push(`"${t.match(MADE_UP)[0]}" - no slot number, closing day or booking count: the bot cannot know it`);
+  if (offer && !/\bfree consultation\b/i.test(t)) problems.push('a free consultation post says "FREE consultation"');
+  if (!offer && /\bfree consultation\b/i.test(t)) problems.push("free consultation only in an offer slot");
+  if (lines.some((l) => l === signOff)) problems.push("targeted post has no sign-off");
+  if (/\bfollow\s+saya\b/i.test(t)) problems.push("targeted post has no follow line");
+  if (/\b(?:comment|komen)\s+["\u201C']?[A-Z]{3,}\b/.test(t)) problems.push("no comment keyword: the CTA is the link");
+  const figs = figures(posts);
+  if (figs.length > maxFigures) problems.push(`post has ${figs.length} money/percent figures; max ${maxFigures}`);
+  return problems;
+}
+
+export function checkThread(posts, thread = {}, { style, funny, punchline, friend, target, offer, product } = {}) {
+  if (target) return checkTarget(posts, thread, { offer, product });
   if (style === "casual") return checkCasual(posts, thread, { funny, punchline, friend });
   const {
     minPostsPerThread = 4, maxPostsPerThread = 5, maxFigures = 2, maxEmojisPerPost = 3,
